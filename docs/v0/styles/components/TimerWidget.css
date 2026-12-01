@@ -145,7 +145,7 @@
           color: var(--cv-color-on-media, #fff);
         }
         .cv-timer-has-bg .cv-timer-label {
-          color: rgba(255, 255, 255, 0.75);
+          color: rgba(255, 255, 255, 0.92);
         }
 
         /* Variants — control the widget's own background/text when there's no
@@ -165,23 +165,23 @@
           color: var(--cv-color-on-media, #fff);
         }
         .cv-timer-variant-dark:not(.cv-timer-has-bg) .cv-timer-label {
-          color: rgba(255, 255, 255, 0.6);
+          color: rgba(255, 255, 255, 0.88);
         }
 
         .cv-timer-variant-gray:not(.cv-timer-has-bg) {
-          background-color: var(--cv-timer-gray-bg, #64748b);
+          background-color: var(--cv-timer-gray-bg, #475569);
           color: var(--cv-color-on-media, #fff);
           border-color: rgba(255, 255, 255, 0.15);
         }
         .cv-timer-variant-gray:not(.cv-timer-has-bg) .cv-timer-block {
-          background: rgba(255, 255, 255, 0.12);
-          border-color: rgba(255, 255, 255, 0.2);
+          background: rgba(15, 23, 42, 0.35);
+          border-color: rgba(255, 255, 255, 0.25);
         }
         .cv-timer-variant-gray:not(.cv-timer-has-bg) .cv-timer-value {
           color: var(--cv-color-on-media, #fff);
         }
         .cv-timer-variant-gray:not(.cv-timer-has-bg) .cv-timer-label {
-          color: rgba(255, 255, 255, 0.75);
+          color: rgba(255, 255, 255, 0.92);
         }
 
         .cv-timer-variant-neon:not(.cv-timer-has-bg) {

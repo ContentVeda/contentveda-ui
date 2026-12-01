@@ -80,17 +80,27 @@ import type {
   template: `
     <div
       role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured slides"
       #rootRef
       [class]="'cv-sliding-banner ' + (showSkeleton ? 'cv-image-shimmer' : '') + ' ' + (className || '') + ' effect-' + (animationClass) + ' bg-effect-' + (backgroundClass) + ' quality-' + (qualityClass) + ' ' + (config?.showDots ? 'has-dots' : '')"
       (mouseenter)="stopAutoPlay()"
       (mouseleave)="startAutoPlay()"
+      (focus)="stopAutoPlay()"
+      (blur)="startAutoPlay()"
+      (keydown)="handleKeyDown($event)"
+      [attr.aria-busy]="showSkeleton ? 'true' : 'false'"
       [ngStyle]="{
           height: config?.height || '',
           minHeight: config?.height === 'auto' ? 'auto' : config?.minHeight || ''
         }"
     >
       <ng-container *ngIf="backgroundClass !== 'none'"
-        ><canvas class="cv-sliding-banner-canvas" #canvasRef></canvas
+        ><canvas
+          class="cv-sliding-banner-canvas"
+          aria-hidden="true"
+          #canvasRef
+        ></canvas
       ></ng-container>
       <ng-container *ngIf="config?.height === 'auto' && items[0]?.media?.url"
         ><img
@@ -118,10 +128,13 @@ import type {
         <ng-container
           *ngFor="let item of items; index as index; trackBy: trackByItem0"
           ><div
+            role="group"
+            aria-roledescription="slide"
             [class]="'cv-sliding-slide ' + (index === currentIndex ? 'active' : '') + ' ' + (index === previousIndex && index !== currentIndex ? 'previous' : '')"
           >
             <ng-container *ngIf="shouldMount && item.media?.type === 'video'"
               ><video
+                aria-hidden="true"
                 [attr.src]="item.media?.url"
                 [attr.autoPlay]="true"
                 [attr.loop]="true"
@@ -211,7 +224,11 @@ import type {
                 ></div
               ></ng-container>
               <ng-container *ngIf="!showSkeleton"
-                ><h2 class="cv-sliding-title">{{item.title}}</h2>
+                ><ng-container *ngIf="item.title"
+                  ><h2 class="cv-sliding-title">
+                    {{item.title}}
+                  </h2></ng-container
+                >
                 <ng-container *ngIf="item.subtitle"
                   ><p class="cv-sliding-subtitle">
                     {{item.subtitle}}
@@ -221,6 +238,7 @@ import type {
                   ><a
                     class="cv-sliding-cta"
                     [attr.href]="item.mapLinks[0]?.url || undefined"
+                    [attr.tabIndex]="index === currentIndex ? 0 : -1"
                     >{{item.ctaText}}</a
                   ></ng-container
                 ></ng-container
@@ -230,12 +248,45 @@ import type {
         >
       </div>
       <ng-container
+        *ngIf="config?.autoStart !== false && items && items.length > 1"
+        ><button
+          type="button"
+          class="cv-sliding-pause"
+          [attr.aria-label]="isPaused ? 'Resume slideshow' : 'Pause slideshow'"
+          [attr.aria-pressed]="isPaused ? 'true' : 'false'"
+          (click)="togglePause()"
+        >
+          <ng-container *ngIf="isPaused"
+            ><svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <polygon points="6,4 20,12 6,20"></polygon></svg
+          ></ng-container>
+          <ng-container *ngIf="!isPaused"
+            ><svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect></svg
+          ></ng-container></button
+      ></ng-container>
+      <ng-container
         *ngIf="(config?.showArrows || config?.showNextPrev) && (!config?.hideArrowsIfNoScroll || items && items.length > 1)"
         ><ng-container
           ><button
             type="button"
             class="cv-sliding-arrow prev"
-            aria-label="Previous"
+            aria-label="Previous slide"
             (click)="prev()"
           >
             <svg
@@ -243,6 +294,8 @@ import type {
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M15 19l-7-7 7-7"></path>
             </svg>
@@ -250,7 +303,7 @@ import type {
           <button
             type="button"
             class="cv-sliding-arrow next"
-            aria-label="Next"
+            aria-label="Next slide"
             (click)="next()"
           >
             <svg
@@ -258,6 +311,8 @@ import type {
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M9 5l7 7-7 7"></path>
             </svg></button></ng-container
@@ -300,6 +355,7 @@ export default class SlidingBanner {
   previousIndex = 0;
   direction = "next";
   isVisible = false;
+  isPaused = false;
   wrapping = false;
   get shouldMount() {
     return this.lazyLoad === false || this.isVisible;
@@ -353,7 +409,14 @@ export default class SlidingBanner {
     }
   }
   startAutoPlay() {
-    if (this.animContext.intervalId) return;
+    if (this.animContext.intervalId || this.isPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     if (this.config?.autoStart !== false && this.items?.length > 1) {
       this.animContext.intervalId = setInterval(() => {
         this.latestNext.fn();
@@ -364,6 +427,24 @@ export default class SlidingBanner {
     if (this.animContext.intervalId) {
       clearInterval(this.animContext.intervalId);
       this.animContext.intervalId = null;
+    }
+  }
+  togglePause() {
+    if (this.isPaused) {
+      this.isPaused = false;
+      this.startAutoPlay();
+    } else {
+      this.isPaused = true;
+      this.stopAutoPlay();
+    }
+  }
+  handleKeyDown(e: any) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      this.prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      this.next();
     }
   }
   setupDimensions() {

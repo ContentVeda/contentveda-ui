@@ -50,8 +50,11 @@ import { observeLazyMount } from "../utils/lazyObserver";
         }"
       >
         <div
+          role="region"
           #rowRef
           [class]="'cv-scrollable-row ' + (config?.hideScrollbar ? 'cv-scrollable-hide-scrollbar' : '')"
+          [attr.aria-label]="title || 'Scrollable items'"
+          [attr.tabIndex]="0"
         >
           <ng-container *ngFor="let item of items; trackBy: trackByItem0"
             ><a
@@ -62,6 +65,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
                   ><div class="cv-scrollable-img-wrap">
                     <ng-container *ngIf="item.media?.type === 'video'"
                       ><video
+                        aria-hidden="true"
                         class="cv-scrollable-img"
                         [attr.src]="item.media?.url"
                         [attr.autoPlay]="true"
@@ -102,7 +106,8 @@ import { observeLazyMount } from "../utils/lazyObserver";
             <button
               type="button"
               class="cv-scrollable-arrow prev"
-              aria-label="Previous"
+              aria-label="Scroll left"
+              [attr.disabled]="!canScrollLeft"
               (click)="scroll('left')"
               [ngStyle]="{
           opacity: !canScrollLeft ? '0.35' : '1',
@@ -114,6 +119,8 @@ import { observeLazyMount } from "../utils/lazyObserver";
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M15 19l-7-7 7-7"></path>
               </svg>
@@ -121,7 +128,8 @@ import { observeLazyMount } from "../utils/lazyObserver";
             <button
               type="button"
               class="cv-scrollable-arrow next"
-              aria-label="Next"
+              aria-label="Scroll right"
+              [attr.disabled]="!canScrollRight"
               (click)="scroll('right')"
               [ngStyle]="{
           opacity: !canScrollRight ? '0.35' : '1',
@@ -133,6 +141,8 @@ import { observeLazyMount } from "../utils/lazyObserver";
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M9 5l7 7-7 7"></path>
               </svg>

@@ -56,6 +56,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
               [attr.aria-label]='(primaryMedia.mapLinks ? primaryMedia.mapLinks[0] : null)?.url ? primaryMedia.altText || primaryMedia.title || "Media content" : undefined'
               ><ng-container *ngIf="primaryMedia.media?.type === 'video'"
                 ><video
+                  aria-hidden="true"
                   class="cv-media-asset"
                   [attr.src]="primaryMedia.media?.url"
                   [attr.autoPlay]="true"
@@ -80,6 +81,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
                   [attr.aria-label]='ite(m.mapLinks ? m.mapLinks[0] : null)?.url ? item.altText || item.title || "Media content" : undefined'
                   ><ng-container *ngIf="item.media?.type === 'video'"
                     ><video
+                      aria-hidden="true"
                       class="cv-media-asset"
                       [attr.src]="item.media?.url"
                       [attr.autoPlay]="true"

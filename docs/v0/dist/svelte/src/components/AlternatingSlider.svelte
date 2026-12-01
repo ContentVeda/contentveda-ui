@@ -79,6 +79,14 @@
     currentIndex = index;
   }
   function startAutoPlay() {
+    if (intervalId || isPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     if (config?.autoStart !== false && totalSlides() > 1) {
       intervalId = setInterval(() => {
         next();
@@ -88,6 +96,25 @@
   function stopAutoPlay() {
     if (intervalId) {
       clearInterval(intervalId);
+      intervalId = null;
+    }
+  }
+  function togglePause() {
+    if (isPaused) {
+      isPaused = false;
+      startAutoPlay();
+    } else {
+      isPaused = true;
+      stopAutoPlay();
+    }
+  }
+  function handleKeyDown(e: any) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
     }
   }
   $: shouldMount = () => {
@@ -117,6 +144,7 @@
   let currentIndex = 0;
   let intervalId = null;
   let isVisible = false;
+  let isPaused = false;
   let observerBox = {
     disconnect: null as (() => void) | null,
   };
@@ -152,6 +180,8 @@
     minHeight: config?.height === "auto" ? "auto" : config?.minHeight || "",
   })}
   role="region"
+  aria-roledescription="carousel"
+  aria-label="Alternating slider"
   bind:this={rootRef}
   class={`cv-alt-slider ${showSkeleton() ? "cv-image-shimmer" : ""} ${
     className || ""
@@ -162,6 +192,16 @@
   on:mouseleave={(event) => {
     startAutoPlay();
   }}
+  on:focus={(event) => {
+    stopAutoPlay();
+  }}
+  on:blur={(event) => {
+    startAutoPlay();
+  }}
+  on:keydown={(e) => {
+    handleKeyDown(e);
+  }}
+  aria-busy={showSkeleton() ? "true" : "false"}
 >
   {#if config?.height === "auto" && items?.[0]?.media?.url}
     <img
@@ -216,6 +256,7 @@
                     })}
                     class="cv-alt-content-wrap"
                     href={slideRow[colIndex].mapLinks[0].url}
+                    tabIndex={slideIndex === currentIndex ? 0 : -1}
                   >
                     {#if shouldMount() && slideRow[colIndex].media?.type === "video"}
                       <video
@@ -227,6 +268,7 @@
                           height: "100%",
                           objectFit: "cover",
                         })}
+                        aria-hidden="true"
                         src={slideRow[colIndex].media?.url}
                         autoPlay={true}
                         loop={true}
@@ -331,6 +373,7 @@
                           height: "100%",
                           objectFit: "cover",
                         })}
+                        aria-hidden="true"
                         src={slideRow[colIndex].media?.url}
                         autoPlay={true}
                         loop={true}
@@ -429,11 +472,49 @@
       </div>
     {/each}
   </div>
+  {#if config?.autoStart !== false && totalSlides() > 1}
+    <button
+      type="button"
+      class="cv-alt-pause"
+      aria-label={isPaused ? "Resume slideshow" : "Pause slideshow"}
+      aria-pressed={isPaused ? "true" : "false"}
+      on:click={(event) => {
+        togglePause();
+      }}
+    >
+      {#if isPaused}
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"><polygon points="6,4 20,12 6,20" /></svg
+        >
+      {/if}
+      {#if !isPaused}
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+          ><rect x="6" y="4" width="4" height="16" /><rect
+            x="14"
+            y="4"
+            width="4"
+            height="16"
+          /></svg
+        >
+      {/if}</button
+    >
+  {/if}
   {#if config?.showArrows && (!config?.hideArrowsIfNoScroll || slideSets().length > 1)}
     <button
       type="button"
       class="cv-alt-arrow prev"
-      aria-label="Previous"
+      aria-label="Previous slide"
       on:click={(event) => {
         prev();
       }}
@@ -441,13 +522,15 @@
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"><path d="M15 19l-7-7 7-7" /></svg
+        stroke-width="2"
+        aria-hidden="true"
+        focusable="false"><path d="M15 19l-7-7 7-7" /></svg
       ></button
     >
     <button
       type="button"
       class="cv-alt-arrow next"
-      aria-label="Next"
+      aria-label="Next slide"
       on:click={(event) => {
         next();
       }}
@@ -455,7 +538,9 @@
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"><path d="M9 5l7 7-7 7" /></svg
+        stroke-width="2"
+        aria-hidden="true"
+        focusable="false"><path d="M9 5l7 7-7 7" /></svg
       ></button
     >
   {/if}

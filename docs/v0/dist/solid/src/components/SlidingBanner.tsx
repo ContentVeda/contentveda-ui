@@ -83,6 +83,8 @@ function SlidingBanner(props: SlidingBannerProps) {
 
   const [isVisible, setIsVisible] = createSignal(false);
 
+  const [isPaused, setIsPaused] = createSignal(false);
+
   const [wrapping, setWrapping] = createSignal(false);
 
   const [animContext, setAnimContext] = createSignal({
@@ -167,7 +169,14 @@ function SlidingBanner(props: SlidingBannerProps) {
   }
 
   function startAutoPlay() {
-    if (animContext().intervalId) return;
+    if (animContext().intervalId || isPaused()) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     if (props.config?.autoStart !== false && props.items?.length > 1) {
       animContext().intervalId = setInterval(() => {
         latestNext().fn();
@@ -179,6 +188,26 @@ function SlidingBanner(props: SlidingBannerProps) {
     if (animContext().intervalId) {
       clearInterval(animContext().intervalId);
       animContext().intervalId = null;
+    }
+  }
+
+  function togglePause() {
+    if (isPaused()) {
+      setIsPaused(false);
+      startAutoPlay();
+    } else {
+      setIsPaused(true);
+      stopAutoPlay();
+    }
+  }
+
+  function handleKeyDown(e: any) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
     }
   }
 
@@ -266,9 +295,15 @@ function SlidingBanner(props: SlidingBannerProps) {
           props.config?.showDots ? "has-dots" : ""
         }`}
         role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured slides"
         ref={rootRef!}
         onMouseEnter={(event) => stopAutoPlay()}
         onMouseLeave={(event) => startAutoPlay()}
+        onFocus={(event) => stopAutoPlay()}
+        onBlur={(event) => startAutoPlay()}
+        onKeyDown={(e) => handleKeyDown(e)}
+        aria-busy={showSkeleton() ? "true" : "false"}
         style={{
           height: props.config?.height || "",
           "min-height":
@@ -278,7 +313,11 @@ function SlidingBanner(props: SlidingBannerProps) {
         }}
       >
         <Show when={backgroundClass() !== "none"}>
-          <canvas class="cv-sliding-banner-canvas" ref={canvasRef!}></canvas>
+          <canvas
+            class="cv-sliding-banner-canvas"
+            aria-hidden="true"
+            ref={canvasRef!}
+          ></canvas>
         </Show>
         <Show
           when={props.config?.height === "auto" && props.items?.[0]?.media?.url}
@@ -320,6 +359,8 @@ function SlidingBanner(props: SlidingBannerProps) {
                       ? "previous"
                       : ""
                   }`}
+                  role="group"
+                  aria-roledescription="slide"
                   key={item.id || index}
                 >
                   <Show when={shouldMount() && item.media?.type === "video"}>
@@ -327,6 +368,7 @@ function SlidingBanner(props: SlidingBannerProps) {
                       class={`cv-sliding-bg-video ${
                         showSkeleton() ? "cv-image-shimmer" : ""
                       }`}
+                      aria-hidden="true"
                       src={item.media?.url}
                       autoPlay={true}
                       loop={true}
@@ -440,7 +482,9 @@ function SlidingBanner(props: SlidingBannerProps) {
                       ></div>
                     </Show>
                     <Show when={!showSkeleton()}>
-                      <h2 class="cv-sliding-title">{item.title}</h2>
+                      <Show when={item.title}>
+                        <h2 class="cv-sliding-title">{item.title}</h2>
+                      </Show>
                       <Show when={item.subtitle}>
                         <p class="cv-sliding-subtitle">{item.subtitle}</p>
                       </Show>
@@ -448,6 +492,7 @@ function SlidingBanner(props: SlidingBannerProps) {
                         <a
                           class="cv-sliding-cta"
                           href={item.mapLinks?.[0]?.url || undefined}
+                          tabIndex={index === currentIndex() ? 0 : -1}
                         >
                           {item.ctaText}
                         </a>
@@ -461,6 +506,47 @@ function SlidingBanner(props: SlidingBannerProps) {
         </div>
         <Show
           when={
+            props.config?.autoStart !== false &&
+            props.items &&
+            props.items.length > 1
+          }
+        >
+          <button
+            class="cv-sliding-pause"
+            type="button"
+            aria-label={isPaused() ? "Resume slideshow" : "Pause slideshow"}
+            aria-pressed={isPaused() ? "true" : "false"}
+            onClick={(event) => togglePause()}
+          >
+            <Show when={isPaused()}>
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <polygon points="6,4 20,12 6,20"></polygon>
+              </svg>
+            </Show>
+            <Show when={!isPaused()}>
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </Show>
+          </button>
+        </Show>
+        <Show
+          when={
             (props.config?.showArrows || props.config?.showNextPrev) &&
             (!props.config?.hideArrowsIfNoScroll ||
               (props.items && props.items.length > 1))
@@ -470,7 +556,7 @@ function SlidingBanner(props: SlidingBannerProps) {
             <button
               class="cv-sliding-arrow prev"
               type="button"
-              aria-label="Previous"
+              aria-label="Previous slide"
               onClick={(event) => prev()}
             >
               <svg
@@ -478,6 +564,8 @@ function SlidingBanner(props: SlidingBannerProps) {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M15 19l-7-7 7-7"></path>
               </svg>
@@ -485,7 +573,7 @@ function SlidingBanner(props: SlidingBannerProps) {
             <button
               class="cv-sliding-arrow next"
               type="button"
-              aria-label="Next"
+              aria-label="Next slide"
               onClick={(event) => next()}
             >
               <svg
@@ -493,6 +581,8 @@ function SlidingBanner(props: SlidingBannerProps) {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M9 5l7 7-7 7"></path>
               </svg>

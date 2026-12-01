@@ -124,7 +124,11 @@ class MediaGrid extends HTMLElement {
             <template data-el="show-media-grid-3">
               <a class="cv-media-primary" data-el="a-media-grid-1">
                 <template data-el="show-media-grid-4">
-                  <video class="cv-media-asset" data-el="video-media-grid-1"></video>
+                  <video
+                    aria-hidden="true"
+                    class="cv-media-asset"
+                    data-el="video-media-grid-1"
+                  ></video>
                 </template>
                 <template data-el="show-media-grid-5">
                   <img class="cv-media-asset" data-el="img-media-grid-1" />
@@ -137,6 +141,7 @@ class MediaGrid extends HTMLElement {
                   <a class="cv-media-secondary-item" data-el="a-media-grid-2">
                     <template data-el="show-media-grid-7">
                       <video
+                        aria-hidden="true"
                         class="cv-media-asset"
                         data-el="video-media-grid-2"
                       ></video>

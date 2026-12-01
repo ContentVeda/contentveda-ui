@@ -162,10 +162,13 @@
     class="cv-scrollable-wrapper"
   >
     <div
+      role="region"
       bind:this={rowRef}
       class={`cv-scrollable-row ${
         config?.hideScrollbar ? "cv-scrollable-hide-scrollbar" : ""
       }`}
+      aria-label={title || "Scrollable items"}
+      tabIndex={0}
     >
       {#each items as item (item.id)}
         <a
@@ -179,6 +182,7 @@
               <div class="cv-scrollable-img-wrap">
                 {#if item.media?.type === "video"}
                   <video
+                    aria-hidden="true"
                     class="cv-scrollable-img"
                     src={item.media?.url}
                     autoPlay={true}
@@ -221,7 +225,8 @@
           })}
           type="button"
           class="cv-scrollable-arrow prev"
-          aria-label="Previous"
+          aria-label="Scroll left"
+          disabled={!canScrollLeft}
           on:click={(event) => {
             scroll("left");
           }}
@@ -229,7 +234,9 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"><path d="M15 19l-7-7 7-7" /></svg
+            stroke-width="2"
+            aria-hidden="true"
+            focusable="false"><path d="M15 19l-7-7 7-7" /></svg
           ></button
         ><button
           style={stringifyStyles({
@@ -238,7 +245,8 @@
           })}
           type="button"
           class="cv-scrollable-arrow next"
-          aria-label="Next"
+          aria-label="Scroll right"
+          disabled={!canScrollRight}
           on:click={(event) => {
             scroll("right");
           }}
@@ -246,7 +254,9 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"><path d="M9 5l7 7-7 7" /></svg
+            stroke-width="2"
+            aria-hidden="true"
+            focusable="false"><path d="M9 5l7 7-7 7" /></svg
           ></button
         >
       </div>

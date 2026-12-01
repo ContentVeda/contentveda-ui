@@ -127,7 +127,14 @@
     }
   }
   function startAutoPlay() {
-    if (animContext.intervalId) return;
+    if (animContext.intervalId || isPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     if (config?.autoStart !== false && items?.length > 1) {
       animContext.intervalId = setInterval(() => {
         latestNext.fn();
@@ -138,6 +145,24 @@
     if (animContext.intervalId) {
       clearInterval(animContext.intervalId);
       animContext.intervalId = null;
+    }
+  }
+  function togglePause() {
+    if (isPaused) {
+      isPaused = false;
+      startAutoPlay();
+    } else {
+      isPaused = true;
+      stopAutoPlay();
+    }
+  }
+  function handleKeyDown(e: any) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
     }
   }
   function setupDimensions() {
@@ -187,6 +212,7 @@
   let previousIndex = 0;
   let direction = "next";
   let isVisible = false;
+  let isPaused = false;
   let wrapping = false;
   let bgEffectContext = {
     animationFrameId: null,
@@ -267,6 +293,8 @@
     minHeight: config?.height === "auto" ? "auto" : config?.minHeight || "",
   })}
   role="region"
+  aria-roledescription="carousel"
+  aria-label="Featured slides"
   bind:this={rootRef}
   class={`cv-sliding-banner ${showSkeleton() ? "cv-image-shimmer" : ""} ${
     className || ""
@@ -279,9 +307,23 @@
   on:mouseleave={(event) => {
     startAutoPlay();
   }}
+  on:focus={(event) => {
+    stopAutoPlay();
+  }}
+  on:blur={(event) => {
+    startAutoPlay();
+  }}
+  on:keydown={(e) => {
+    handleKeyDown(e);
+  }}
+  aria-busy={showSkeleton() ? "true" : "false"}
 >
   {#if backgroundClass() !== "none"}
-    <canvas class="cv-sliding-banner-canvas" bind:this={canvasRef} />
+    <canvas
+      class="cv-sliding-banner-canvas"
+      aria-hidden="true"
+      bind:this={canvasRef}
+    />
   {/if}
   {#if config?.height === "auto" && items?.[0]?.media?.url}
     <img
@@ -311,6 +353,8 @@
   >
     {#each items as item, index (item.id || index)}
       <div
+        role="group"
+        aria-roledescription="slide"
         class={`cv-sliding-slide ${index === currentIndex ? "active" : ""} ${
           index === previousIndex && index !== currentIndex ? "previous" : ""
         }`}
@@ -325,6 +369,7 @@
               height: "100%",
               objectFit: "cover",
             })}
+            aria-hidden="true"
             src={item.media?.url}
             autoPlay={true}
             loop={true}
@@ -418,7 +463,9 @@
             />
           {/if}
           {#if !showSkeleton()}
-            <h2 class="cv-sliding-title">{item.title}</h2>
+            {#if item.title}
+              <h2 class="cv-sliding-title">{item.title}</h2>
+            {/if}
 
             {#if item.subtitle}
               <p class="cv-sliding-subtitle">{item.subtitle}</p>
@@ -427,7 +474,8 @@
             {#if item.ctaText}
               <a
                 class="cv-sliding-cta"
-                href={item.mapLinks?.[0]?.url || undefined}>{item.ctaText}</a
+                href={item.mapLinks?.[0]?.url || undefined}
+                tabIndex={index === currentIndex ? 0 : -1}>{item.ctaText}</a
               >
             {/if}
           {/if}
@@ -435,11 +483,49 @@
       </div>
     {/each}
   </div>
+  {#if config?.autoStart !== false && items && items.length > 1}
+    <button
+      type="button"
+      class="cv-sliding-pause"
+      aria-label={isPaused ? "Resume slideshow" : "Pause slideshow"}
+      aria-pressed={isPaused ? "true" : "false"}
+      on:click={(event) => {
+        togglePause();
+      }}
+    >
+      {#if isPaused}
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"><polygon points="6,4 20,12 6,20" /></svg
+        >
+      {/if}
+      {#if !isPaused}
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+          ><rect x="6" y="4" width="4" height="16" /><rect
+            x="14"
+            y="4"
+            width="4"
+            height="16"
+          /></svg
+        >
+      {/if}</button
+    >
+  {/if}
   {#if (config?.showArrows || config?.showNextPrev) && (!config?.hideArrowsIfNoScroll || (items && items.length > 1))}
     <button
       type="button"
       class="cv-sliding-arrow prev"
-      aria-label="Previous"
+      aria-label="Previous slide"
       on:click={(event) => {
         prev();
       }}
@@ -447,13 +533,15 @@
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"><path d="M15 19l-7-7 7-7" /></svg
+        stroke-width="2"
+        aria-hidden="true"
+        focusable="false"><path d="M15 19l-7-7 7-7" /></svg
       ></button
     >
     <button
       type="button"
       class="cv-sliding-arrow next"
-      aria-label="Next"
+      aria-label="Next slide"
       on:click={(event) => {
         next();
       }}
@@ -461,7 +549,9 @@
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"><path d="M9 5l7 7-7 7" /></svg
+        stroke-width="2"
+        aria-hidden="true"
+        focusable="false"><path d="M9 5l7 7-7 7" /></svg
       ></button
     >
   {/if}

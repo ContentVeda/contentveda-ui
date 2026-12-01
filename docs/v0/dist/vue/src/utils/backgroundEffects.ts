@@ -17,7 +17,24 @@ export type BackgroundEffectName =
   | 'autumn'
   | 'festival'
   | 'santa'
-  | 'sea';
+  | 'sea'
+  | 'highlight'
+  | 'highlight-white'
+  | 'highlight-blue'
+  | 'highlight-warm';
+
+export type HighlightGlowStyle = 'rainbow' | 'white' | 'blue' | 'warm';
+
+export interface HighlightRegion {
+  shape: 'rect' | 'oval' | 'polygon';
+  /** Normalized 0..1 coordinates relative to the canvas */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Normalized 0..1 vertices when shape === 'polygon' */
+  points?: { x: number; y: number }[];
+}
 
 export interface BackgroundEffectContext {
   animationFrameId: number | null;
@@ -251,13 +268,13 @@ function renderSun(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, ctx
   const cycleMs = 16000;
   const skyStops = rising
     ? [
-        ['#1e1b4b', '#3730a3', '#f59e0b'],
-        ['#312e81', '#c2410c', '#fbbf24']
-      ]
+      ['#1e1b4b', '#3730a3', '#f59e0b'],
+      ['#312e81', '#c2410c', '#fbbf24']
+    ]
     : [
-        ['#7c2d12', '#c2410c', '#fbbf24'],
-        ['#1e1b4b', '#3730a3', '#f59e0b']
-      ];
+      ['#7c2d12', '#c2410c', '#fbbf24'],
+      ['#1e1b4b', '#3730a3', '#f59e0b']
+    ];
   let lastFrameT = 0;
   const animate = (t: number) => {
     if (t - lastFrameT < 32) {
@@ -1190,6 +1207,1045 @@ function renderSea(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, ctx
   ctxBox.animationFrameId = requestAnimationFrame(animate);
 }
 
+// ── Highlight Effect: Banner Object Silhouette Detection + Slow Rainbow Backlight ──
+// Identifies salient foreground subjects in the banner's cover-cropped image using a
+// lightweight, dependency-free two-signal segmentation pass:
+//   1. Row-interpolated left/right edge background color distance (handles gradient
+//      and two-tone studio backdrops, and does NOT sample top/bottom center where
+//      tall subjects like speakers or portraits touch the frame edge).
+//   2. Smoothed Sobel texture/edge energy (separates textured foreground subjects
+//      from smooth/bokeh studio backgrounds).
+// From the resulting binary mask, the largest foreground component(s) are rendered
+// as a soft, slowly rotating rainbow backlight & rim halo radiating outward from
+// behind the object's exact silhouette (`destination-out` punches out the subject
+// interior so the object pops cleanly off the background).
+
+function extractCssUrl(bg: string | null | undefined): string | null {
+  if (!bg || bg === 'none') return null;
+  const match = bg.match(/url\((['"]?)(.*?)\1\)/);
+  return match && match[2] ? match[2] : null;
+}
+
+function findBannerImageUrl(canvas: HTMLCanvasElement): string | null {
+  const parent = canvas.parentElement;
+  if (!parent) return null;
+
+  // 1. Direct sibling <img> (e.g. height="auto" Banner / TimerWidget)
+  const imgs = parent.querySelectorAll('img');
+  for (let i = 0; i < imgs.length; i++) {
+    const src = imgs[i].currentSrc || imgs[i].getAttribute('src');
+    if (src) return src;
+  }
+
+  // 2. Active slide background in SlidingBanner
+  const activeSlideBg = parent.querySelector('.cv-sliding-slide.active .cv-sliding-bg') as HTMLElement | null;
+  if (activeSlideBg) {
+    const slideUrl = extractCssUrl(activeSlideBg.style.backgroundImage) ||
+      (typeof window !== 'undefined' && window.getComputedStyle ? extractCssUrl(window.getComputedStyle(activeSlideBg).backgroundImage) : null);
+    if (slideUrl) return slideUrl;
+  }
+
+  // 3. Parent element inline or computed background-image
+  const inlineUrl = extractCssUrl(parent.style.backgroundImage);
+  if (inlineUrl) return inlineUrl;
+  if (typeof window !== 'undefined' && window.getComputedStyle) {
+    return extractCssUrl(window.getComputedStyle(parent).backgroundImage);
+  }
+  return null;
+}
+
+/**
+ * Segments salient foreground objects from `imageData` into a binary pixel mask
+ * (1 = foreground object, 0 = background). Uses left/right edge background
+ * interpolation + smoothed Sobel texture energy, followed by morphological
+ * closing and connected-component filtering.
+ */
+function rgbToLab(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const rl = rn > 0.04045 ? Math.pow((rn + 0.055) / 1.055, 2.4) : rn / 12.92;
+  const gl = gn > 0.04045 ? Math.pow((gn + 0.055) / 1.055, 2.4) : gn / 12.92;
+  const bl = bn > 0.04045 ? Math.pow((bn + 0.055) / 1.055, 2.4) : bn / 12.92;
+  const x = (rl * 0.4124 + gl * 0.3576 + bl * 0.1805) / 0.95047;
+  const y = (rl * 0.2126 + gl * 0.7152 + bl * 0.0722);
+  const z = (rl * 0.0193 + gl * 0.1192 + bl * 0.9505) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const fx = f(x), fy = f(y), fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+function otsuThreshold(values: Float32Array): number {
+  const bins = 64;
+  const hist = new Uint32Array(bins);
+  const n = values.length;
+  for (let i = 0; i < n; i++) {
+    const b = Math.max(0, Math.min(bins - 1, Math.floor(values[i] * (bins - 1))));
+    hist[b]++;
+  }
+  let sum = 0;
+  for (let i = 0; i < bins; i++) sum += i * hist[i];
+  let sumB = 0, wB = 0, maxVar = -1, bestBin = Math.floor(bins * 0.45);
+  for (let t = 0; t < bins; t++) {
+    wB += hist[t];
+    if (wB === 0) continue;
+    const wF = n - wB;
+    if (wF === 0) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB;
+    const mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > maxVar) {
+      maxVar = between;
+      bestBin = t;
+    }
+  }
+  return bestBin / (bins - 1);
+}
+
+/**
+ * Segments the single most prominent foreground object from `imageData` into a
+ * binary pixel mask (1 = foreground, 0 = background) using:
+ *   1. Perceptual CIE Lab color space + K=4 left/right border background clusters.
+ *   2. Fast raster-scan Minimum Barrier Distance (MBD, Zhang et al. ICCV 2015)
+ *      seeded from the left and right image borders.
+ *   3. Otsu's automatic threshold + hole filling + single largest component.
+ */
+function segmentForegroundMask(imageData: ImageData): Uint8Array | null {
+  const { data, width: w, height: h } = imageData;
+  if (w < 8 || h < 8) return null;
+  const n = w * h;
+
+  const L = new Float32Array(n);
+  const A = new Float32Array(n);
+  const B = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = i * 4;
+    const lab = rgbToLab(data[p], data[p + 1], data[p + 2]);
+    L[i] = lab[0];
+    A[i] = lab[1];
+    B[i] = lab[2];
+  }
+
+  // K=4 border background clusters from left & right outer 8% margins
+  const margin = Math.max(2, Math.floor(w * 0.08));
+  const bgSamples: [number, number, number][] = [];
+  for (let y = 0; y < h; y += 2) {
+    for (let x = 0; x < margin; x += 2) {
+      const iL = y * w + x;
+      bgSamples.push([L[iL], A[iL], B[iL]]);
+      const iR = y * w + (w - 1 - x);
+      bgSamples.push([L[iR], A[iR], B[iR]]);
+    }
+  }
+  const K = Math.min(4, bgSamples.length);
+  const centers: [number, number, number][] = [];
+  for (let k = 0; k < K; k++) {
+    const idx = Math.floor((k * bgSamples.length) / K);
+    centers.push([bgSamples[idx][0], bgSamples[idx][1], bgSamples[idx][2]]);
+  }
+  for (let iter = 0; iter < 6; iter++) {
+    const sL = new Float64Array(K), sA = new Float64Array(K), sB = new Float64Array(K);
+    const cnt = new Uint32Array(K);
+    for (let i = 0; i < bgSamples.length; i++) {
+      const s = bgSamples[i];
+      let bestK = 0, bestD = Infinity;
+      for (let k = 0; k < K; k++) {
+        const d = (s[0] - centers[k][0]) ** 2 + (s[1] - centers[k][1]) ** 2 + (s[2] - centers[k][2]) ** 2;
+        if (d < bestD) { bestD = d; bestK = k; }
+      }
+      sL[bestK] += s[0]; sA[bestK] += s[1]; sB[bestK] += s[2]; cnt[bestK]++;
+    }
+    for (let k = 0; k < K; k++) {
+      if (cnt[k] > 0) centers[k] = [sL[k] / cnt[k], sA[k] / cnt[k], sB[k] / cnt[k]];
+    }
+  }
+
+  const bgDist = new Float32Array(n);
+  let maxBgDist = 1;
+  for (let i = 0; i < n; i++) {
+    let minD = Infinity;
+    for (let k = 0; k < K; k++) {
+      const d = Math.hypot(L[i] - centers[k][0], A[i] - centers[k][1], B[i] - centers[k][2]);
+      if (d < minD) minD = d;
+    }
+    bgDist[i] = minD;
+    if (minD > maxBgDist) maxBgDist = minD;
+  }
+  if (maxBgDist < 12) return null;
+
+  // Raster-scan Minimum Barrier Distance (MBD) seeded from left & right edges
+  const INF = 1e6;
+  const dist = new Float32Array(n).fill(INF);
+  const minL = new Float32Array(n), maxL = new Float32Array(n);
+  const minA = new Float32Array(n), maxA = new Float32Array(n);
+  const minB = new Float32Array(n), maxB = new Float32Array(n);
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      minL[i] = maxL[i] = L[i];
+      minA[i] = maxA[i] = A[i];
+      minB[i] = maxB[i] = B[i];
+      if (x === 0 || x === w - 1) dist[i] = 0;
+    }
+  }
+
+  const relax = (cur: number, nb: number) => {
+    if (dist[nb] >= dist[cur]) return;
+    const nMinL = Math.min(minL[nb], L[cur]), nMaxL = Math.max(maxL[nb], L[cur]);
+    const nMinA = Math.min(minA[nb], A[cur]), nMaxA = Math.max(maxA[nb], A[cur]);
+    const nMinB = Math.min(minB[nb], B[cur]), nMaxB = Math.max(maxB[nb], B[cur]);
+    const d = (nMaxL - nMinL) + (nMaxA - nMinA) + (nMaxB - nMinB);
+    if (d < dist[cur]) {
+      dist[cur] = d;
+      minL[cur] = nMinL; maxL[cur] = nMaxL;
+      minA[cur] = nMinA; maxA[cur] = nMaxA;
+      minB[cur] = nMinB; maxB[cur] = nMaxB;
+    }
+  };
+
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (x > 0) relax(i, i - 1);
+        if (y > 0) relax(i, i - w);
+      }
+    }
+    for (let y = h - 1; y >= 0; y--) {
+      for (let x = w - 1; x >= 0; x--) {
+        const i = y * w + x;
+        if (x < w - 1) relax(i, i + 1);
+        if (y < h - 1) relax(i, i + w);
+      }
+    }
+  }
+
+  let maxMbd = 1;
+  for (let i = 0; i < n; i++) {
+    if (dist[i] < INF && dist[i] > maxMbd) maxMbd = dist[i];
+  }
+
+  // Local texture / gradient energy (Sobel on L* smoothed over 3x3) so rim-lit
+  // or specular highlights on textured objects (e.g. speaker mesh, fabric, hair)
+  // are still distinguished from smooth studio walls / out-of-focus backgrounds.
+  const grad = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const gx =
+        -L[i - w - 1] + L[i - w + 1] -
+        2 * L[i - 1] + 2 * L[i + 1] -
+        L[i + w - 1] + L[i + w + 1];
+      const gy =
+        -L[i - w - 1] - 2 * L[i - w] - L[i - w + 1] +
+        L[i + w - 1] + 2 * L[i + w] + L[i + w + 1];
+      grad[i] = Math.hypot(gx, gy);
+    }
+  }
+  const tex = new Float32Array(n);
+  let maxTex = 1;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const avg = (
+        grad[i - w - 1] + grad[i - w] + grad[i - w + 1] +
+        grad[i - 1] + grad[i] + grad[i + 1] +
+        grad[i + w - 1] + grad[i + w] + grad[i + w + 1]
+      ) / 9;
+      tex[i] = avg;
+      if (avg > maxTex) maxTex = avg;
+    }
+  }
+  const borderTexSamples: number[] = [];
+  for (let y = 1; y < h - 1; y += 2) {
+    for (let x = 1; x < margin; x += 2) {
+      borderTexSamples.push(tex[y * w + x]);
+      borderTexSamples.push(tex[y * w + (w - 1 - x)]);
+    }
+  }
+  borderTexSamples.sort((a, b) => a - b);
+  const bgTex75 = borderTexSamples.length > 0
+    ? borderTexSamples[Math.floor(borderTexSamples.length * 0.75)]
+    : 0;
+  const useTextureBoost = maxTex > 14 && bgTex75 < maxTex * 0.35;
+  const texNorm = new Float32Array(n);
+  if (useTextureBoost) {
+    const texFloor = bgTex75 * 1.45;
+    const texDenom = Math.max(1, maxTex - texFloor);
+    for (let i = 0; i < n; i++) {
+      texNorm[i] = Math.min(1, Math.max(0, (tex[i] - texFloor) / texDenom));
+    }
+  }
+
+  const saliency = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const mNorm = dist[i] < INF ? dist[i] / maxMbd : 0;
+    const cNorm = bgDist[i] / maxBgDist;
+    const base = mNorm * 0.55 + cNorm * 0.45;
+    saliency[i] = useTextureBoost
+      ? Math.min(1, base + texNorm[i] * 0.28)
+      : Math.min(1, base);
+  }
+
+  const threshold = Math.max(0.22, otsuThreshold(saliency));
+  const rawMask = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (saliency[i] >= threshold) rawMask[i] = 1;
+  }
+
+  const dilate = (src: Uint8Array, r: number) => {
+    const out = new Uint8Array(n);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let hit = 0;
+        const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+        const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+        for (let ky = y0; ky <= y1 && !hit; ky++) {
+          for (let kx = x0; kx <= x1; kx++) {
+            if (src[ky * w + kx]) { hit = 1; break; }
+          }
+        }
+        out[y * w + x] = hit;
+      }
+    }
+    return out;
+  };
+  const erode = (src: Uint8Array, r: number) => {
+    const out = new Uint8Array(n);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let all = 1;
+        const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+        const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+        for (let ky = y0; ky <= y1 && all; ky++) {
+          for (let kx = x0; kx <= x1; kx++) {
+            if (!src[ky * w + kx]) { all = 0; break; }
+          }
+        }
+        out[y * w + x] = all;
+      }
+    }
+    return out;
+  };
+
+  const cleaned = erode(dilate(dilate(erode(rawMask, 1), 1), 2), 2);
+
+  // Pick single most prominent connected foreground object
+  const visited = new Uint8Array(n);
+  let bestPixels: number[] = [];
+  let bestWeight = -1;
+  for (let start = 0; start < n; start++) {
+    if (!cleaned[start] || visited[start]) continue;
+    const pixels: number[] = [];
+    const stack = [start];
+    visited[start] = 1;
+    let sumX = 0, sumS = 0;
+    while (stack.length) {
+      const idx = stack.pop()!;
+      pixels.push(idx);
+      const x = idx % w, y = Math.floor(idx / w);
+      sumX += x;
+      sumS += saliency[idx];
+      if (x > 0 && cleaned[idx - 1] && !visited[idx - 1]) { visited[idx - 1] = 1; stack.push(idx - 1); }
+      if (x < w - 1 && cleaned[idx + 1] && !visited[idx + 1]) { visited[idx + 1] = 1; stack.push(idx + 1); }
+      if (y > 0 && cleaned[idx - w] && !visited[idx - w]) { visited[idx - w] = 1; stack.push(idx - w); }
+      if (y < h - 1 && cleaned[idx + w] && !visited[idx + w]) { visited[idx + w] = 1; stack.push(idx + w); }
+    }
+    const areaRatio = pixels.length / n;
+    if (areaRatio < 0.015 || areaRatio > 0.78) continue;
+    const cx = sumX / pixels.length / w;
+    const centerBias = 1.25 - Math.abs(cx - 0.5);
+    const weight = (sumS / pixels.length) * Math.sqrt(areaRatio) * centerBias;
+    if (weight > bestWeight) {
+      bestWeight = weight;
+      bestPixels = pixels;
+    }
+  }
+  if (bestPixels.length === 0) return null;
+
+  let finalMask = new Uint8Array(n);
+  for (let i = 0; i < bestPixels.length; i++) finalMask[bestPixels[i]] = 1;
+
+  // Texture-only bounded growing from the primary object core: absorbs rim-lit
+  // or specular highlights on textured objects (e.g. speaker mesh) without ever
+  // leaking into smooth walls, sky, or sand (where texNorm is ~0).
+  if (useTextureBoost) {
+    const maxGrowSteps = Math.max(4, Math.round(Math.min(w, h) * 0.07));
+    const growDist = new Int16Array(n).fill(-1);
+    const growQueue: number[] = [];
+    for (let i = 0; i < bestPixels.length; i++) {
+      const idx = bestPixels[i];
+      growDist[idx] = 0;
+      const x = idx % w, y = Math.floor(idx / w);
+      if (
+        (x > 0 && !finalMask[idx - 1]) ||
+        (x < w - 1 && !finalMask[idx + 1]) ||
+        (y > 0 && !finalMask[idx - w]) ||
+        (y < h - 1 && !finalMask[idx + w])
+      ) {
+        growQueue.push(idx);
+      }
+    }
+    let qHead = 0;
+    const tryGrow = (nb: number, nextStep: number) => {
+      if (finalMask[nb] || growDist[nb] >= 0 || nextStep > maxGrowSteps) return;
+      if (texNorm[nb] >= 0.34) {
+        finalMask[nb] = 1;
+        growDist[nb] = nextStep;
+        growQueue.push(nb);
+      }
+    };
+    while (qHead < growQueue.length) {
+      const idx = growQueue[qHead++];
+      const nextStep = growDist[idx] + 1;
+      const x = idx % w, y = Math.floor(idx / w);
+      if (x > 0) tryGrow(idx - 1, nextStep);
+      if (x < w - 1) tryGrow(idx + 1, nextStep);
+      if (y > 0) tryGrow(idx - w, nextStep);
+      if (y < h - 1) tryGrow(idx + w, nextStep);
+    }
+    // Trim the 1px dilation halo introduced by the 3x3 texture box filter
+    finalMask = erode(finalMask, 1);
+  }
+
+  // Seal interior holes via border flood-fill
+  const exterior = new Uint8Array(n);
+  const bgStack: number[] = [];
+  const pushBg = (idx: number) => {
+    if (!finalMask[idx] && !exterior[idx]) {
+      exterior[idx] = 1;
+      bgStack.push(idx);
+    }
+  };
+  for (let x = 0; x < w; x++) { pushBg(x); pushBg((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { pushBg(y * w); pushBg(y * w + (w - 1)); }
+  while (bgStack.length) {
+    const idx = bgStack.pop()!;
+    const x = idx % w, y = Math.floor(idx / w);
+    if (x > 0) pushBg(idx - 1);
+    if (x < w - 1) pushBg(idx + 1);
+    if (y > 0) pushBg(idx - w);
+    if (y < h - 1) pushBg(idx + w);
+  }
+  for (let i = 0; i < n; i++) {
+    if (!exterior[i]) finalMask[i] = 1;
+  }
+
+  return finalMask;
+}
+
+export function detectHighlightRegionsFromImageData(imageData: ImageData): HighlightRegion[] {
+  const mask = segmentForegroundMask(imageData);
+  if (!mask) return [];
+  const { width: w, height: h } = imageData;
+  const visited = new Uint8Array(w * h);
+  const regions: HighlightRegion[] = [];
+
+  for (let start = 0; start < mask.length; start++) {
+    if (!mask[start] || visited[start]) continue;
+    let minX = w, maxX = 0, minY = h, maxY = 0, count = 0;
+    const stack = [start];
+    visited[start] = 1;
+    while (stack.length) {
+      const idx = stack.pop()!;
+      const x = idx % w, y = Math.floor(idx / w);
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      count++;
+      if (x > 0 && mask[idx - 1] && !visited[idx - 1]) { visited[idx - 1] = 1; stack.push(idx - 1); }
+      if (x < w - 1 && mask[idx + 1] && !visited[idx + 1]) { visited[idx + 1] = 1; stack.push(idx + 1); }
+      if (y > 0 && mask[idx - w] && !visited[idx - w]) { visited[idx - w] = 1; stack.push(idx - w); }
+      if (y < h - 1 && mask[idx + w] && !visited[idx + w]) { visited[idx + w] = 1; stack.push(idx + w); }
+    }
+    const bw = maxX - minX + 1;
+    const bh = maxY - minY + 1;
+    const fillRatio = count / (bw * bh);
+    regions.push({
+      shape: fillRatio < 0.84 ? 'oval' : 'rect',
+      x: minX / w,
+      y: minY / h,
+      width: bw / w,
+      height: bh / h
+    });
+  }
+  return regions;
+}
+
+const HIGHLIGHT_PALETTES: Record<HighlightGlowStyle, [number, string][]> = {
+  rainbow: [
+    [0, '#ff2a85'],
+    [0.16, '#ff8a00'],
+    [0.33, '#ffe14d'],
+    [0.5, '#00f5a0'],
+    [0.67, '#00d2ff'],
+    [0.83, '#8b5cf6'],
+    [1, '#ff2a85']
+  ],
+  white: [
+    [0, 'rgba(255, 255, 255, 0.98)'],
+    [0.25, 'rgba(226, 232, 240, 0.55)'],
+    [0.5, 'rgba(255, 255, 255, 1)'],
+    [0.75, 'rgba(203, 213, 225, 0.45)'],
+    [1, 'rgba(255, 255, 255, 0.98)']
+  ],
+  blue: [
+    [0, '#0ea5e9'],
+    [0.2, '#38bdf8'],
+    [0.4, '#7dd3fc'],
+    [0.65, '#2563eb'],
+    [0.85, '#06b6d4'],
+    [1, '#0ea5e9']
+  ],
+  warm: [
+    [0, '#f59e0b'],
+    [0.2, '#fbbf24'],
+    [0.42, '#fde68a'],
+    [0.68, '#f97316'],
+    [0.85, '#fb7185'],
+    [1, '#f59e0b']
+  ]
+};
+
+function makeRotatingRainbowStroke(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  angle: number,
+  style: HighlightGlowStyle = 'rainbow'
+): CanvasGradient | string {
+  const stops = HIGHLIGHT_PALETTES[style] || HIGHLIGHT_PALETTES.rainbow;
+  if (typeof (ctx as any).createConicGradient === 'function') {
+    const grad = (ctx as any).createConicGradient(angle, cx, cy) as CanvasGradient;
+    for (let i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
+    return grad;
+  }
+  if (typeof ctx.createLinearGradient === 'function') {
+    const dx = Math.cos(angle) * radius;
+    const dy = Math.sin(angle) * radius;
+    const grad = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+    for (let i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
+    return grad;
+  }
+  return stops[0][1];
+}
+
+/**
+ * Draws an image into `ctx` using the exact same `cover` crop as CSS
+ * `background-size: cover; background-position: center`, so mask coordinates
+ * line up pixel-for-pixel with the banner background.
+ */
+function drawCoverImage(ctx: CanvasRenderingContext2D, img: HTMLImageElement, targetW: number, targetH: number) {
+  const imgW = img.naturalWidth || img.width || targetW;
+  const imgH = img.naturalHeight || img.height || targetH;
+  const imgRatio = imgW / imgH;
+  const targetRatio = targetW / targetH;
+  let sx = 0, sy = 0, sw = imgW, sh = imgH;
+  if (imgRatio > targetRatio) {
+    sw = imgH * targetRatio;
+    sx = (imgW - sw) / 2;
+  } else {
+    sh = imgW / targetRatio;
+    sy = (imgH - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+}
+
+interface ContourPath {
+  points: { x: number; y: number }[]; // normalized 0..1
+  closed: boolean;
+}
+
+interface DetectedEdgeModel {
+  contours: ContourPath[];
+  /** Closed smooth vector loops of the object interior, used to punch out any inward glow bleed */
+  cutoutLoops: ContourPath[];
+  cx: number; // normalized 0..1
+  cy: number; // normalized 0..1
+}
+
+function computeColorGradientMap(imageData: ImageData): Float32Array {
+  const { data, width: w, height: h } = imageData;
+  const n = w * h;
+  const g = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      let sumSq = 0;
+      for (let c = 0; c < 3; c++) {
+        const tl = data[(i - w - 1) * 4 + c];
+        const tc = data[(i - w) * 4 + c];
+        const tr = data[(i - w + 1) * 4 + c];
+        const ml = data[(i - 1) * 4 + c];
+        const mr = data[(i + 1) * 4 + c];
+        const bl = data[(i + w - 1) * 4 + c];
+        const bc = data[(i + w) * 4 + c];
+        const br = data[(i + w + 1) * 4 + c];
+        const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+        const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+        sumSq += gx * gx + gy * gy;
+      }
+      g[i] = Math.sqrt(sumSq) * 0.25;
+    }
+  }
+  return g;
+}
+
+/**
+ * Traces the outer boundary of `mask` (excluding segments that lie directly on
+ * the outer canvas border, so a cropped subject like a tall speaker yields clean
+ * open left/right silhouette edges while a fully enclosed object yields a closed
+ * loop), snaps non-border vertices onto the strongest local color-edge ridge in
+ * `gradMap` for sub-pixel accuracy, AND traces the matching closed interior
+ * silhouette loop(s) so inward glow bleed is cleanly punched out via `destination-out`.
+ */
+function traceSmoothObjectEdges(
+  mask: Uint8Array,
+  w: number,
+  h: number,
+  gradMap?: Float32Array
+): DetectedEdgeModel | null {
+  const inMask = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && mask[y * w + x] === 1;
+
+  interface Seg { x1: number; y1: number; x2: number; y2: number; }
+  const edgeSegs: Seg[] = [];
+  const fullSegs: Seg[] = [];
+
+  let sumX = 0, sumY = 0, count = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!inMask(x, y)) continue;
+      sumX += x + 0.5;
+      sumY += y + 0.5;
+      count++;
+      if (!inMask(x, y - 1)) {
+        const s = { x1: x, y1: y, x2: x + 1, y2: y };
+        fullSegs.push(s);
+        if (y > 0) edgeSegs.push(s);
+      }
+      if (!inMask(x + 1, y)) {
+        const s = { x1: x + 1, y1: y, x2: x + 1, y2: y + 1 };
+        fullSegs.push(s);
+        if (x < w - 1) edgeSegs.push(s);
+      }
+      if (!inMask(x, y + 1)) {
+        const s = { x1: x + 1, y1: y + 1, x2: x, y2: y + 1 };
+        fullSegs.push(s);
+        if (y < h - 1) edgeSegs.push(s);
+      }
+      if (!inMask(x - 1, y)) {
+        const s = { x1: x, y1: y + 1, x2: x, y2: y };
+        fullSegs.push(s);
+        if (x > 0) edgeSegs.push(s);
+      }
+    }
+  }
+  if (edgeSegs.length === 0 || count === 0) return null;
+
+  const chainSegs = (segs: Seg[]) => {
+    const vKey = (x: number, y: number) => x * (h + 1) + y;
+    const outMap = new Map<number, number[]>();
+    const inDeg = new Map<number, number>();
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      const k1 = vKey(s.x1, s.y1);
+      const k2 = vKey(s.x2, s.y2);
+      let arr = outMap.get(k1);
+      if (!arr) { arr = []; outMap.set(k1, arr); }
+      arr.push(i);
+      inDeg.set(k2, (inDeg.get(k2) || 0) + 1);
+    }
+
+    const used = new Uint8Array(segs.length);
+    const chains: { pts: { x: number; y: number }[]; closed: boolean }[] = [];
+
+    const walkFrom = (startSegIdx: number) => {
+      const first = segs[startSegIdx];
+      const pts: { x: number; y: number }[] = [{ x: first.x1, y: first.y1 }];
+      let curIdx = startSegIdx;
+      let guard = 0;
+      while (guard++ < segs.length + 2) {
+        used[curIdx] = 1;
+        const cur = segs[curIdx];
+        pts.push({ x: cur.x2, y: cur.y2 });
+        if (cur.x2 === first.x1 && cur.y2 === first.y1) {
+          pts.pop();
+          return { pts, closed: true };
+        }
+        const nextList = outMap.get(vKey(cur.x2, cur.y2));
+        let nextIdx = -1;
+        if (nextList) {
+          for (let k = 0; k < nextList.length; k++) {
+            if (!used[nextList[k]]) { nextIdx = nextList[k]; break; }
+          }
+        }
+        if (nextIdx === -1) break;
+        curIdx = nextIdx;
+      }
+      return { pts, closed: false };
+    };
+
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue;
+      if ((inDeg.get(vKey(segs[i].x1, segs[i].y1)) || 0) === 0) {
+        chains.push(walkFrom(i));
+      }
+    }
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue;
+      chains.push(walkFrom(i));
+    }
+    return chains;
+  };
+
+  // Active-contour edge snapping: pull each non-border contour vertex along its
+  // local normal onto the strongest physical color-edge ridge in gradMap so the
+  // glow kisses the exact object boundary with zero gap or background bulge.
+  const sampleGrad = (fx: number, fy: number): number => {
+    if (!gradMap) return 0;
+    const x0 = Math.max(0, Math.min(w - 2, Math.floor(fx)));
+    const y0 = Math.max(0, Math.min(h - 2, Math.floor(fy)));
+    const tx = Math.max(0, Math.min(1, fx - x0));
+    const ty = Math.max(0, Math.min(1, fy - y0));
+    const i00 = y0 * w + x0;
+    const top = gradMap[i00] * (1 - tx) + gradMap[i00 + 1] * tx;
+    const bot = gradMap[i00 + w] * (1 - tx) + gradMap[i00 + w + 1] * tx;
+    return top * (1 - ty) + bot * ty;
+  };
+
+  const snapAndSmoothChain = (pts: { x: number; y: number }[], closed: boolean): { x: number; y: number }[] => {
+    const step = pts.length > 60 ? 3 : pts.length > 24 ? 2 : 1;
+    let cur: { x: number; y: number }[] = [];
+    for (let i = 0; i < pts.length; i += step) cur.push({ x: pts[i].x, y: pts[i].y });
+    if (!closed && pts.length > 1) {
+      const last = pts[pts.length - 1];
+      const prev = cur[cur.length - 1];
+      if (prev.x !== last.x || prev.y !== last.y) cur.push({ x: last.x, y: last.y });
+    }
+    if (cur.length < 3) return cur;
+
+    if (gradMap && cur.length >= 6) {
+      const m = cur.length;
+      const snapped = cur.map((p) => ({ x: p.x, y: p.y }));
+      const maxSearch = 5;
+      for (let i = 0; i < m; i++) {
+        const p = cur[i];
+        // Keep vertices pinned on the image frame border untouched
+        if (p.x <= 1 || p.x >= w - 1 || p.y <= 1 || p.y >= h - 1) continue;
+        const iPrev = closed ? (i - 2 + m) % m : Math.max(0, i - 2);
+        const iNext = closed ? (i + 2) % m : Math.min(m - 1, i + 2);
+        const tx = cur[iNext].x - cur[iPrev].x;
+        const ty = cur[iNext].y - cur[iPrev].y;
+        const tLen = Math.hypot(tx, ty);
+        if (tLen < 0.01) continue;
+        const nx = -ty / tLen;
+        const ny = tx / tLen;
+
+        let bestD = 0;
+        let bestScore = sampleGrad(p.x, p.y);
+        let peakGrad = bestScore;
+        for (let d = -maxSearch; d <= maxSearch; d += 0.5) {
+          const sx = p.x + nx * d;
+          const sy = p.y + ny * d;
+          if (sx < 1 || sx > w - 2 || sy < 1 || sy > h - 2) continue;
+          const gVal = sampleGrad(sx, sy);
+          const score = gVal * (1 - 0.045 * Math.abs(d));
+          if (score > bestScore) {
+            bestScore = score;
+            bestD = d;
+            peakGrad = gVal;
+          }
+        }
+        if (peakGrad > 10) {
+          snapped[i] = { x: p.x + nx * bestD, y: p.y + ny * bestD };
+        }
+      }
+      // 3 passes of gentle Laplacian smoothing along non-border vertices to remove jitter
+      cur = snapped;
+      for (let pass = 0; pass < 3; pass++) {
+        const next = cur.map((p) => ({ x: p.x, y: p.y }));
+        for (let i = 0; i < m; i++) {
+          const p = cur[i];
+          if (p.x <= 1 || p.x >= w - 1 || p.y <= 1 || p.y >= h - 1) continue;
+          if (!closed && (i === 0 || i === m - 1)) continue;
+          const prev = cur[(i - 1 + m) % m];
+          const nxt = cur[(i + 1) % m];
+          next[i] = {
+            x: prev.x * 0.25 + p.x * 0.5 + nxt.x * 0.25,
+            y: prev.y * 0.25 + p.y * 0.5 + nxt.y * 0.25
+          };
+        }
+        cur = next;
+      }
+    }
+
+    for (let iter = 0; iter < 3; iter++) {
+      const next: { x: number; y: number }[] = [];
+      if (closed) {
+        for (let i = 0; i < cur.length; i++) {
+          const a = cur[i];
+          const b = cur[(i + 1) % cur.length];
+          next.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+          next.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+        }
+      } else {
+        next.push(cur[0]);
+        for (let i = 0; i < cur.length - 1; i++) {
+          const a = cur[i];
+          const b = cur[i + 1];
+          next.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+          next.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+        }
+        next.push(cur[cur.length - 1]);
+      }
+      cur = next;
+    }
+    return cur;
+  };
+
+  const minLen = Math.max(16, Math.min(w, h) * 0.22);
+  const contours: ContourPath[] = [];
+  for (const ch of chainSegs(edgeSegs)) {
+    if (ch.pts.length < minLen) continue;
+    contours.push({
+      closed: ch.closed,
+      points: snapAndSmoothChain(ch.pts, ch.closed).map((p) => ({ x: p.x / w, y: p.y / h }))
+    });
+  }
+  if (contours.length === 0) return null;
+
+  const cutoutLoops: ContourPath[] = [];
+  for (const ch of chainSegs(fullSegs)) {
+    if (!ch.closed || ch.pts.length < minLen) continue;
+    cutoutLoops.push({
+      closed: true,
+      points: snapAndSmoothChain(ch.pts, true).map((p) => ({ x: p.x / w, y: p.y / h }))
+    });
+  }
+
+  return {
+    contours,
+    cutoutLoops,
+    cx: sumX / count / w,
+    cy: sumY / count / h
+  };
+}
+
+function buildEdgeModelFromImage(img: HTMLImageElement, aspectW: number, aspectH: number): DetectedEdgeModel | null {
+  if (typeof document === 'undefined') return null;
+  const ratio = aspectW > 0 && aspectH > 0 ? aspectW / aspectH : 16 / 9;
+  const mw = 360;
+  const mh = Math.max(96, Math.min(360, Math.round(mw / ratio)));
+
+  const off = document.createElement('canvas');
+  off.width = mw;
+  off.height = mh;
+  const offCtx = off.getContext('2d', { willReadFrequently: true });
+  if (!offCtx) return null;
+
+  drawCoverImage(offCtx, img, mw, mh);
+  const imgData = offCtx.getImageData(0, 0, mw, mh);
+  const mask = segmentForegroundMask(imgData);
+  if (!mask) return null;
+
+  const gradMap = computeColorGradientMap(imgData);
+  return traceSmoothObjectEdges(mask, mw, mh, gradMap);
+}
+
+function traceSmoothCurveOnCtx(ctx: CanvasRenderingContext2D, contour: ContourPath, w: number, h: number) {
+  const pts = contour.points;
+  if (pts.length < 2) return;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x * w, pts[0].y * h);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const xc = ((pts[i].x + pts[i + 1].x) * 0.5) * w;
+    const yc = ((pts[i].y + pts[i + 1].y) * 0.5) * h;
+    ctx.quadraticCurveTo(pts[i].x * w, pts[i].y * h, xc, yc);
+  }
+  const last = pts[pts.length - 1];
+  ctx.lineTo(last.x * w, last.y * h);
+  if (contour.closed) ctx.closePath();
+}
+
+function renderHighlight(
+  ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  ctxBox: BackgroundEffectContext,
+  glowStyle: HighlightGlowStyle = 'rainbow'
+) {
+  let edgeModel: DetectedEdgeModel | null = null;
+  let loadedImg: HTMLImageElement | null = null;
+  let lastBuiltRatio = 0;
+  let stopped = false;
+
+  const rebuildEdgesIfNeeded = (w: number, h: number) => {
+    if (!loadedImg || w < 20 || h < 20) return;
+    const ratio = w / h;
+    if (edgeModel && Math.abs(ratio - lastBuiltRatio) < 0.08) return;
+    try {
+      const built = buildEdgeModelFromImage(loadedImg, w, h);
+      if (built) {
+        edgeModel = built;
+        lastBuiltRatio = ratio;
+      }
+    } catch {
+      // Cross-origin image without CORS headers — fall back to smooth ambient side glow.
+    }
+  };
+
+  // Asynchronously load banner image to detect its foreground object edges
+  const imageUrl = findBannerImageUrl(canvas);
+  if (imageUrl && typeof Image !== 'undefined' && typeof document !== 'undefined') {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (stopped) return;
+      loadedImg = img;
+      rebuildEdgesIfNeeded(canvas.width || 600, canvas.height || 300);
+    };
+    img.src = imageUrl;
+  }
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let lastFrameT = 0;
+  const drawFrame = (t: number) => {
+    const w = canvas.width || 300;
+    const h = canvas.height || 150;
+    ctx.clearRect(0, 0, w, h);
+
+    if (loadedImg) rebuildEdgesIfNeeded(w, h);
+
+    // Slow, silky rotation (~15.7 seconds per full 360° cycle) & gentle 6s breathing
+    const angle = t * 0.0004;
+    const breathe = 0.5 + 0.5 * Math.sin(t * 0.001);
+
+    if (edgeModel && edgeModel.contours.length > 0) {
+      const cx = edgeModel.cx * w;
+      const cy = edgeModel.cy * h;
+      const radius = Math.max(w, h) * 0.6;
+      const rainbow = makeRotatingRainbowStroke(ctx, cx, cy, radius, angle, glowStyle);
+
+      if (typeof ctx.save === 'function') ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = rainbow;
+
+      // Pure soft edge-glow layers starting directly from the object's edge
+      // (no hard unblurred line): wide ambient aura -> rich mid glow -> soft edge rim
+      const layers: { width: number; alpha: number; blur: number }[] = [
+        { width: 38, alpha: 0.22 + breathe * 0.10, blur: 28 },
+        { width: 18, alpha: 0.34 + breathe * 0.12, blur: 14 },
+        { width: 8, alpha: 0.48 + breathe * 0.12, blur: 6 }
+      ];
+
+      for (let li = 0; li < layers.length; li++) {
+        const layer = layers[li];
+        ctx.globalAlpha = layer.alpha;
+        ctx.lineWidth = layer.width;
+        if ('filter' in ctx) {
+          ctx.filter = layer.blur > 0 ? `blur(${layer.blur}px)` : 'none';
+        }
+        for (let ci = 0; ci < edgeModel.contours.length; ci++) {
+          traceSmoothCurveOnCtx(ctx, edgeModel.contours[ci], w, h);
+          ctx.stroke();
+        }
+      }
+
+      // Punch out the interior of the smooth vector object silhouette so 100%
+      // of the glow radiates outward from the edge into the background and
+      // never bleeds inward on top of the object itself.
+      if (edgeModel.cutoutLoops.length > 0) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalAlpha = 1;
+        if ('filter' in ctx) ctx.filter = 'blur(1.5px)';
+        ctx.fillStyle = '#000000';
+        for (let ci = 0; ci < edgeModel.cutoutLoops.length; ci++) {
+          traceSmoothCurveOnCtx(ctx, edgeModel.cutoutLoops[ci], w, h);
+          ctx.fill();
+        }
+      }
+
+      if (typeof ctx.restore === 'function') ctx.restore();
+      return;
+    }
+
+    // Fallback (no image / CORS-tainted / jsdom unit test): smooth, slow ambient side-glows
+    if (typeof ctx.createRadialGradient === 'function') {
+      const alpha = 0.28 + breathe * 0.14;
+      let colorL: string;
+      let colorR: string;
+      let fadeL: string;
+      let fadeR: string;
+      if (glowStyle === 'white') {
+        colorL = `rgba(255, 255, 255, ${alpha})`;
+        colorR = `rgba(226, 232, 240, ${alpha})`;
+        fadeL = 'rgba(255, 255, 255, 0)';
+        fadeR = 'rgba(226, 232, 240, 0)';
+      } else if (glowStyle === 'blue') {
+        colorL = `rgba(56, 189, 248, ${alpha})`;
+        colorR = `rgba(37, 99, 235, ${alpha})`;
+        fadeL = 'rgba(56, 189, 248, 0)';
+        fadeR = 'rgba(37, 99, 235, 0)';
+      } else if (glowStyle === 'warm') {
+        colorL = `rgba(251, 191, 36, ${alpha})`;
+        colorR = `rgba(249, 115, 22, ${alpha})`;
+        fadeL = 'rgba(251, 191, 36, 0)';
+        fadeR = 'rgba(249, 115, 22, 0)';
+      } else {
+        const hueL = Math.round(((angle * 180) / Math.PI) % 360);
+        const hueR = (hueL + 150) % 360;
+        colorL = `hsla(${hueL}, 90%, 62%, ${alpha})`;
+        colorR = `hsla(${hueR}, 90%, 62%, ${alpha})`;
+        fadeL = `hsla(${hueL}, 90%, 62%, 0)`;
+        fadeR = `hsla(${hueR}, 90%, 62%, 0)`;
+      }
+      const sideR = Math.max(w * 0.34, h * 0.65, 60);
+
+      const leftGlow = ctx.createRadialGradient(w * 0.22, h * 0.5, 0, w * 0.22, h * 0.5, sideR);
+      leftGlow.addColorStop(0, colorL);
+      leftGlow.addColorStop(1, fadeL);
+      ctx.fillStyle = leftGlow;
+      ctx.beginPath();
+      ctx.arc(w * 0.22, h * 0.5, sideR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const rightGlow = ctx.createRadialGradient(w * 0.78, h * 0.5, 0, w * 0.78, h * 0.5, sideR);
+      rightGlow.addColorStop(0, colorR);
+      rightGlow.addColorStop(1, fadeR);
+      ctx.fillStyle = rightGlow;
+      ctx.beginPath();
+      ctx.arc(w * 0.78, h * 0.5, sideR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  if (prefersReducedMotion) {
+    drawFrame(0);
+    return;
+  }
+
+  const animate = (t: number) => {
+    if (ctxBox.animationFrameId === null && lastFrameT > 0) {
+      stopped = true;
+      return;
+    }
+    if (t - lastFrameT < 32) {
+      ctxBox.animationFrameId = requestAnimationFrame(animate);
+      return;
+    }
+    lastFrameT = t;
+    drawFrame(t);
+    ctxBox.animationFrameId = requestAnimationFrame(animate);
+  };
+  ctxBox.animationFrameId = requestAnimationFrame(animate);
+}
+
 const EFFECT_RENDERERS: Partial<Record<BackgroundEffectName, EffectRenderer>> = {
   particles: renderParticles,
   waves: renderWaves,
@@ -1201,7 +2257,11 @@ const EFFECT_RENDERERS: Partial<Record<BackgroundEffectName, EffectRenderer>> = 
   autumn: renderAutumn,
   festival: renderFestival,
   santa: renderSanta,
-  sea: renderSea
+  sea: renderSea,
+  highlight: (ctx, canvas, ctxBox) => renderHighlight(ctx, canvas, ctxBox, 'rainbow'),
+  'highlight-white': (ctx, canvas, ctxBox) => renderHighlight(ctx, canvas, ctxBox, 'white'),
+  'highlight-blue': (ctx, canvas, ctxBox) => renderHighlight(ctx, canvas, ctxBox, 'blue'),
+  'highlight-warm': (ctx, canvas, ctxBox) => renderHighlight(ctx, canvas, ctxBox, 'warm')
 };
 
 // Starts (or restarts) the given effect on `canvas`, tracking its RAF id and resize

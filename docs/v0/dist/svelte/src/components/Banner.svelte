@@ -288,6 +288,7 @@
   class={`cv-banner ${showSkeleton() ? "cv-image-shimmer" : ""} ${
     className || ""
   }`}
+  aria-busy={showSkeleton() ? "true" : "false"}
 >
   {#if shouldMount() && !isLoading && hasVideo()}
     <video
@@ -300,6 +301,7 @@
         objectFit: "cover",
         zIndex: 0,
       })}
+      aria-hidden="true"
       src={videoUrl()}
       autoPlay={true}
       loop={true}

@@ -150,10 +150,13 @@ function RowScrollable(props: RowScrollableProps) {
         }}
       >
         <div
+          role="region"
           ref={rowRef}
           className={`cv-scrollable-row ${
             props.config?.hideScrollbar ? "cv-scrollable-hide-scrollbar" : ""
           }`}
+          aria-label={props.title || "Scrollable items"}
+          tabIndex={0}
         >
           {props.items?.map((item) => (
             <a
@@ -169,6 +172,7 @@ function RowScrollable(props: RowScrollableProps) {
                     <div className="cv-scrollable-img-wrap">
                       {item.media?.type === "video" ? (
                         <video
+                          aria-hidden="true"
                           className="cv-scrollable-img"
                           src={item.media?.url}
                           autoPlay
@@ -212,7 +216,8 @@ function RowScrollable(props: RowScrollableProps) {
             <button
               type="button"
               className="cv-scrollable-arrow prev"
-              aria-label="Previous"
+              aria-label="Scroll left"
+              disabled={!canScrollLeft}
               onClick={(event) => scroll("left")}
               style={{
                 opacity: !canScrollLeft ? "0.35" : "1",
@@ -224,6 +229,8 @@ function RowScrollable(props: RowScrollableProps) {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M15 19l-7-7 7-7" />
               </svg>
@@ -231,7 +238,8 @@ function RowScrollable(props: RowScrollableProps) {
             <button
               type="button"
               className="cv-scrollable-arrow next"
-              aria-label="Next"
+              aria-label="Scroll right"
+              disabled={!canScrollRight}
               onClick={(event) => scroll("right")}
               style={{
                 opacity: !canScrollRight ? "0.35" : "1",
@@ -243,6 +251,8 @@ function RowScrollable(props: RowScrollableProps) {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M9 5l7 7-7 7" />
               </svg>

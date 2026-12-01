@@ -71,7 +71,7 @@ test.describe('Documentation Site Health & Navigation', () => {
       await page.goto(`/v0/components/${slug}.html`);
 
       // Verify page title and custom element presence
-      await expect(page.locator(`cv-${slug}`)).toBeAttached();
+      await expect(page.locator(`cv-${slug}`).first()).toBeAttached();
 
       expect(pageErrors, `Page errors on ${slug}: ${pageErrors.join(', ')}`).toHaveLength(0);
       expect(consoleErrors, `Console errors on ${slug}: ${consoleErrors.join(', ')}`).toHaveLength(0);

@@ -11,10 +11,13 @@
       }"
     >
       <div
+        role="region"
         ref="rowRef"
         :class="`cv-scrollable-row ${
           config?.hideScrollbar ? 'cv-scrollable-hide-scrollbar' : ''
         }`"
+        :aria-label="title || 'Scrollable items'"
+        :tabIndex="0"
       >
         <template :key="item.id" v-for="(item, index) in items">
           <a
@@ -28,6 +31,7 @@
                 <div class="cv-scrollable-img-wrap">
                   <template v-if="item.media?.type === 'video'">
                     <video
+                      aria-hidden="true"
                       class="cv-scrollable-img"
                       :src="item.media?.url"
                       :autoPlay="true"
@@ -69,7 +73,8 @@
           <button
             type="button"
             class="cv-scrollable-arrow prev"
-            aria-label="Previous"
+            aria-label="Scroll left"
+            :disabled="!canScrollLeft"
             @click="async (event) => scroll('left')"
             :style="{
               opacity: !canScrollLeft ? '0.35' : '1',
@@ -81,13 +86,16 @@
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M15 19l-7-7 7-7"></path>
             </svg></button
           ><button
             type="button"
             class="cv-scrollable-arrow next"
-            aria-label="Next"
+            aria-label="Scroll right"
+            :disabled="!canScrollRight"
             @click="async (event) => scroll('right')"
             :style="{
               opacity: !canScrollRight ? '0.35' : '1',
@@ -99,6 +107,8 @@
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M9 5l7 7-7 7"></path>
             </svg>

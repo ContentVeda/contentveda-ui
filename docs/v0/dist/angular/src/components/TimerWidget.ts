@@ -139,7 +139,9 @@ import type {
           </div></ng-container
         >
         <ng-container *ngIf="!!isExpired && !!expiredText"
-          ><p class="cv-timer-expired">{{expiredText}}</p></ng-container
+          ><p class="cv-timer-expired" role="status" aria-live="polite">
+            {{expiredText}}
+          </p></ng-container
         >
       </div>
     </div>

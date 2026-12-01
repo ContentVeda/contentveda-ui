@@ -227,6 +227,7 @@ z"/>
           per-component: the Web Component tab's own <script src> and the npm
           link above both point at real, working files.
         -->
+        <a href="../accessibility.html" class="sidebar-link"><span class="sidebar-link-icon">♿</span> Accessibility Audit</a>
         <a href="../allure-report/" target="_blank" class="sidebar-link"><span class="sidebar-link-icon">✅</span> Test Report</a>
       </nav>
     </aside>
@@ -235,7 +236,10 @@ z"/>
     <div class="docs-content">
       <!-- Page Header -->
       <div class="page-header">
-        <div class="page-badge">🖼 Component</div>
+        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+          <div class="page-badge">🖼 Component</div>
+          <a href="../accessibility.html" class="page-badge" style="text-decoration:none;background:rgba(16,185,129,0.12);color:#10b981;border:1px solid rgba(16,185,129,0.3);" title="View full WCAG 2.2 AA Accessibility Audit Report">♿ WCAG 2.2 AA</a>
+        </div>
         <h1 class="page-title">Banner</h1>
         <p class="page-description">Full-bleed hero banner with image or video background, title, subtitle, CTA button, and loading shimmer.</p>
       </div>
@@ -431,9 +435,13 @@ z"/>
           <option value="festival">festival</option>
           <option value="santa">santa</option>
           <option value="sea">sea</option>
+          <option value="highlight">highlight</option>
+          <option value="highlight-white">highlight-white</option>
+          <option value="highlight-blue">highlight-blue</option>
+          <option value="highlight-warm">highlight-warm</option>
         </select>
       
-        <div class="control-desc">Canvas background effect: "none", "particles", "waves", "rain", "thunderstorm", "sunrise", "sunset", "fog", "autumn", "festival", "santa", or "sea".</div>
+        <div class="control-desc">Canvas background effect: "none", "particles", "waves", "rain", "thunderstorm", "sunrise", "sunset", "fog", "autumn", "festival", "santa", "sea", or object highlight glow variants "highlight" (rainbow), "highlight-white", "highlight-blue", "highlight-warm".</div>
       </div>
     
       <div class="control-group">
@@ -466,6 +474,62 @@ z"/>
           </div>
         </div>
       </div>
+      
+      <!-- Dedicated Object Highlight Animation Demo -->
+      <h2 class="section-heading" style="margin-top:2.5rem;">Object Highlight Animation Demo</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">
+        Set <code>config.backgroundEffect</code> to <code>"highlight"</code> (rainbow), <code>"highlight-white"</code>, <code>"highlight-blue"</code>, or <code>"highlight-warm"</code> to automatically detect the primary foreground object in the banner image and illuminate its outer contour with a smooth, slow-rotating edge glow (honoring <code>prefers-reduced-motion: reduce</code>).
+      </p>
+      <div class="preview-card" style="margin-bottom:2rem;">
+        <div class="preview-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.45rem;">
+            <span class="preview-dot red"></span>
+            <span class="preview-dot amber"></span>
+            <span class="preview-dot green"></span>
+            <span class="preview-url" id="highlight-demo-url">&lt;cv-banner config='{"backgroundEffect":"highlight"}'&gt;</span>
+          </div>
+          <div id="highlight-style-switcher" role="group" aria-label="Highlight glow style" style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+            <button type="button" class="tab-btn active" data-highlight-effect="highlight" aria-pressed="true" style="min-height:28px;padding:0.25rem 0.65rem;font-size:0.78rem;">Rainbow</button>
+            <button type="button" class="tab-btn" data-highlight-effect="highlight-white" aria-pressed="false" style="min-height:28px;padding:0.25rem 0.65rem;font-size:0.78rem;">White</button>
+            <button type="button" class="tab-btn" data-highlight-effect="highlight-blue" aria-pressed="false" style="min-height:28px;padding:0.25rem 0.65rem;font-size:0.78rem;">Bluish</button>
+            <button type="button" class="tab-btn" data-highlight-effect="highlight-warm" aria-pressed="false" style="min-height:28px;padding:0.25rem 0.65rem;font-size:0.78rem;">Warm</button>
+          </div>
+        </div>
+        <div class="preview-body">
+          <cv-banner
+            id="highlight-effect-demo"
+            lazy-load="false"
+            title="Object Highlight Glow"
+            subtitle="Auto-identifies the primary subject and illuminates its outer contour with a smooth edge glow."
+            cta-text="Try Highlight Effect"
+            cta-link="#playground-form"
+            media='{"type":"image","url":"../assets/images/summer_sale.png"}'
+            config='{"align":"center","padding":"lg","bgPosition":"center","backgroundEffect":"highlight"}'
+          ></cv-banner>
+        </div>
+      </div>
+      <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          const switcher = document.getElementById('highlight-style-switcher');
+          const demo = document.getElementById('highlight-effect-demo');
+          const urlLabel = document.getElementById('highlight-demo-url');
+          if (!switcher || !demo) return;
+          switcher.querySelectorAll('button[data-highlight-effect]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const eff = btn.getAttribute('data-highlight-effect');
+              switcher.querySelectorAll('button[data-highlight-effect]').forEach(b => {
+                const active = b === btn;
+                b.classList.toggle('active', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+              });
+              const nextCfg = { align: 'center', padding: 'lg', bgPosition: 'center', backgroundEffect: eff };
+              demo.setAttribute('config', JSON.stringify(nextCfg));
+              demo.config = nextCfg;
+              if (urlLabel) urlLabel.textContent = '<cv-banner config=\'{"backgroundEffect":"' + eff + '"}\'>';
+            });
+          });
+        });
+      </script>
 
 
       <!-- Code Tabs -->
@@ -826,7 +890,7 @@ z"/>
 <div class="alert alert-info"><strong>Video background:</strong> Set <code>media.type = 'video'</code> — the component renders a muted, autoplayed, looped <code>&lt;video&gt;</code> positioned absolutely behind the overlay.</div>
 <div class="alert alert-info"><strong>Hotspots:</strong> Pass <code>hotspots</code> (rect/oval/polygon regions with <code>coords</code> as percentages) to overlay clickable image-map regions on the media, each linking to a URL or app deeplink. Shapes render as real, anti-aliased SVG (not CSS <code>clip-path</code>), so polygon edges and the pulse ring look correct for every shape — matching what you see in the Hotspot Designer. <code>backgroundImageUrl</code> remains supported as a legacy alternative to <code>media</code>.</div>
 <div class="alert alert-tip"><strong>Accessibility:</strong> Each hotspot is a real, keyboard-focusable <code>&lt;a&gt;</code> with an <code>aria-label</code> from <code>altText</code>/<code>label</code>, a visible <code>:focus-visible</code> outline, and a hit target that's always at least <code>config.hotspotMinTargetSize</code> CSS px (default 24, per WCAG 2.5.8) regardless of the drawn shape's size. Set <code>showTooltip</code> for a hover/focus tooltip that meets WCAG 1.4.13. The pulse animation automatically pauses under <code>prefers-reduced-motion: reduce</code>.</div>
-<div class="alert alert-info"><strong>Background effects:</strong> Set <code>config.backgroundEffect</code> to <code>'particles'</code>, <code>'waves'</code>, <code>'rain'</code>, <code>'thunderstorm'</code>, <code>'sunrise'</code>, <code>'sunset'</code>, <code>'fog'</code>, <code>'autumn'</code>, <code>'festival'</code>, <code>'santa'</code>, or <code>'sea'</code> to render an animated canvas layer behind the banner's media/overlay. This is powered by a standalone plugin engine at <code>src/utils/backgroundEffects.ts</code> (also used by SlidingBanner) — it's a plain registry of canvas renderers, so new effects can be added there once and become available to every component that uses it, without any per-component changes.</div>
+<div class="alert alert-info"><strong>Background effects:</strong> Set <code>config.backgroundEffect</code> to <code>'particles'</code>, <code>'waves'</code>, <code>'rain'</code>, <code>'thunderstorm'</code>, <code>'sunrise'</code>, <code>'sunset'</code>, <code>'fog'</code>, <code>'autumn'</code>, <code>'festival'</code>, <code>'santa'</code>, <code>'sea'</code>, or object-highlighting glow modes <code>'highlight'</code> (rainbow), <code>'highlight-white'</code>, <code>'highlight-blue'</code>, and <code>'highlight-warm'</code> (auto-identifies the primary foreground object and illuminates its outer edge) to render an animated canvas layer on the banner. Powered by the standalone plugin engine at <code>src/utils/backgroundEffects.ts</code> (also used by SlidingBanner and TimerWidget).</div>
 <div class="alert alert-info"><strong>Custom animation engine:</strong> Pass <code>config.backgroundEffectPlugin={{ start, stop }}</code> to inject your own animation implementation per-instance instead of the built-in canvas renderers — useful when a consumer (e.g. the CMS page editor) wants to control the effect engine itself. Omit it and the component falls back to <code>defaultBackgroundEffectPlugin</code>, exported alongside the built-in effects.</div>
 <div class="alert alert-tip"><strong>Lazy loading:</strong> By default the banner defers mounting its media/hotspots until it scrolls near the viewport (shared <code>IntersectionObserver</code> per threshold across all widgets on the page). Pass <code>lazyLoad={false}</code> to disable, or tune <code>lazyThreshold</code> / <code>lazyRootMargin</code>.</div>
       

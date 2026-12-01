@@ -14,6 +14,8 @@ export default function AnnouncementBar(props: AnnouncementBarProps) {
   return (
     <div
       class={`cv-announcement-bar ${props.className || ''}`}
+      role="region"
+      aria-label="Announcement"
       style={{
         // Defaults pair white text with the ContentVeda brand teal, which
         // measures 8.70:1 -- clearing WCAG 2.1 AAA. Falls back through the

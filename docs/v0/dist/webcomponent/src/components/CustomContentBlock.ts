@@ -256,6 +256,7 @@ class CustomContentBlock extends HTMLElement {
             <template data-el="show-custom-content-block-2">
               <video
                 class="cv-custom-hero-media"
+                aria-hidden="true"
                 data-el="video-custom-content-block-1"
               ></video>
             </template>

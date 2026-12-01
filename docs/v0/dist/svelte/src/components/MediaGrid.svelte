@@ -113,6 +113,7 @@
         >
           {#if primaryMedia.media?.type === "video"}
             <video
+              aria-hidden="true"
               class="cv-media-asset"
               src={primaryMedia.media?.url}
               autoPlay={true}
@@ -142,6 +143,7 @@
             >
               {#if item.media?.type === "video"}
                 <video
+                  aria-hidden="true"
                   class="cv-media-asset"
                   src={item.media?.url}
                   autoPlay={true}

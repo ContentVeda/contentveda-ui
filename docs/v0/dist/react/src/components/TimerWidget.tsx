@@ -266,7 +266,9 @@ function TimerWidget(props: TimerWidgetProps) {
           </div>
         ) : null}
         {!!isExpired && !!props.expiredText ? (
-          <p className="cv-timer-expired">{props.expiredText}</p>
+          <p className="cv-timer-expired" role="status" aria-live="polite">
+            {props.expiredText}
+          </p>
         ) : null}
       </div>
     </div>

@@ -85,7 +85,8 @@ export default function WysiwygRenderer(props: WysiwygRendererProps) {
               const link = document.createElement('a');
               link.href = trustedUrl;
               link.target = "_blank";
-              link.style.cssText = "color: var(--cv-color-link, #7fc4de); text-decoration: underline;";
+              link.rel = "noopener noreferrer";
+              link.style.cssText = "color: var(--cv-color-link, #245066); text-decoration: underline;";
               link.textContent = "View Video on YouTube";
               el.appendChild(link);
             }
@@ -110,7 +111,8 @@ export default function WysiwygRenderer(props: WysiwygRendererProps) {
               const link = document.createElement('a');
               link.href = trustedUrl;
               link.target = "_blank";
-              link.style.cssText = "color: var(--cv-color-link, #7fc4de); text-decoration: underline;";
+              link.rel = "noopener noreferrer";
+              link.style.cssText = "color: var(--cv-color-link, #245066); text-decoration: underline;";
               link.textContent = "View Video on Vimeo";
               el.appendChild(link);
             }
@@ -141,6 +143,8 @@ export default function WysiwygRenderer(props: WysiwygRendererProps) {
             if (!trustedUrl) return;
             const a = document.createElement('a');
             a.href = trustedUrl;
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'View post on X';
             bq.appendChild(a);
             el.appendChild(bq);
             if (!document.getElementById('twitter-wjs')) {

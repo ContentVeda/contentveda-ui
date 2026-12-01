@@ -16,6 +16,8 @@
     }"
   >
     <div
+      role="toolbar"
+      aria-label="Formatting options"
       :class="`editor-toolbar select-none sticky top-0 z-10 w-full ${
         isReadOnly() ? 'opacity-60 pointer-events-none' : ''
       }`"
@@ -26,10 +28,13 @@
             type="button"
             class="cv-toolbar-btn"
             title="Undo"
+            aria-label="Undo"
             @mousedown="async (e) => e.preventDefault()"
             @click="async (event) => format('undo')"
           >
             <svg
+              aria-hidden="true"
+              focusable="false"
               xmlns="http://www.w3.org/2000/svg"
               width="15"
               height="15"
@@ -47,10 +52,13 @@
             type="button"
             class="cv-toolbar-btn"
             title="Redo"
+            aria-label="Redo"
             @mousedown="async (e) => e.preventDefault()"
             @click="async (event) => format('redo')"
           >
             <svg
+              aria-hidden="true"
+              focusable="false"
               xmlns="http://www.w3.org/2000/svg"
               width="15"
               height="15"
@@ -69,7 +77,7 @@
         <div class="cv-toolbar-divider"></div>
         <template v-if="showToolbarOption('headings')">
           <div class="cv-toolbar-select-wrapper">
-            <span class="cv-toolbar-select-icon"
+            <span class="cv-toolbar-select-icon" aria-hidden="true"
               ><svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="14"
@@ -87,6 +95,7 @@
             ><select
               class="cv-toolbar-select"
               title="Paragraph Style"
+              aria-label="Paragraph Style"
               :value="headingFormat"
               @mousedown="async (event) => saveSelection()"
               @change="async (e) => formatHeading(e.target.value)"
@@ -96,7 +105,7 @@
               <option value="H2">Heading 2</option>
               <option value="H3">Heading 3</option>
               <option value="H4">Heading 4</option></select
-            ><span class="cv-toolbar-select-chevron"
+            ><span class="cv-toolbar-select-chevron" aria-hidden="true"
               ><svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="12"
@@ -117,6 +126,7 @@
           <select
             class="cv-toolbar-select no-icon"
             title="Font Family"
+            aria-label="Font Family"
             :value="fontFamily"
             @mousedown="async (event) => saveSelection()"
             @change="
@@ -132,7 +142,7 @@
             <option value="Fira Code">Fira Code</option>
             <option value="Georgia">Georgia</option>
             <option value="system-ui">System Sans</option></select
-          ><span class="cv-toolbar-select-chevron"
+          ><span class="cv-toolbar-select-chevron" aria-hidden="true"
             ><svg
               xmlns="http://www.w3.org/2000/svg"
               width="10"
@@ -151,6 +161,7 @@
           <select
             class="cv-toolbar-select no-icon"
             title="Font Size"
+            aria-label="Font Size"
             :value="fontSize"
             @mousedown="async (event) => saveSelection()"
             @change="
@@ -1154,6 +1165,7 @@
               type="button"
               class="cv-class-apply-btn"
               title="Apply Class"
+              aria-label="Apply Class"
               @mousedown="
                 async (e) => {
                   e.preventDefault();
@@ -1162,10 +1174,11 @@
               "
               :style="{
                 border: 'none',
-                background: 'var(--cv-color-primary, #0284c7)',
-                color: '#fff',
+                background: 'var(--cv-color-primary-fill, #245066)',
+                color: 'var(--cv-color-on-primary, #fff)',
                 borderRadius: '4px',
-                padding: '1px 6px',
+                padding: '2px 8px',
+                minHeight: '24px',
                 fontSize: '11px',
                 cursor: 'pointer',
                 fontWeight: 600,
@@ -1280,8 +1293,12 @@
       }"
     >
       <div
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Rich text editor"
         ref="editorRef"
         :contentEditable="isReadOnly() ? 'false' : 'true'"
+        :aria-readonly="isReadOnly() ? 'true' : 'false'"
         :class="`wysiwyg-content outline-none prose prose-invert max-w-none ${
           isReadOnly() ? 'cv-readonly' : ''
         }`"
@@ -1495,12 +1512,22 @@
           @click="async (e) => handleBackdropClick(e)"
         >
           <template v-if="showAiModal">
-            <div class="cv-ai-modal shadow-2xl">
+            <div
+              class="cv-ai-modal shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="ContentVeda AI Assistant"
+            >
               <div class="cv-ai-modal-header">
                 <div
-                  class="flex items-center gap-2 text-white font-bold text-base"
+                  class="flex items-center gap-2 font-bold text-base"
+                  :style="{
+                    color: 'var(--cv-color-text-main, #0f172a)',
+                  }"
                 >
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="text-purple-400"
                     xmlns="http://www.w3.org/2000/svg"
                     width="18"
@@ -1516,7 +1543,17 @@
                 </div>
                 <button
                   type="button"
-                  class="text-slate-400 hover:text-white text-lg font-bold"
+                  aria-label="Close AI Assistant"
+                  :style="{
+                    minWidth: '28px',
+                    minHeight: '28px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--cv-color-text-secondary, #475569)',
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                  }"
                   @click="async (event) => closeAiModal()"
                 >
                   ×
@@ -1585,6 +1622,9 @@
           <template v-if="showImageModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Insert Image"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -1595,12 +1635,13 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <svg
@@ -1770,6 +1811,9 @@
           <template v-if="showVideoModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Insert Video"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -1780,12 +1824,13 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <svg
@@ -1916,6 +1961,9 @@
           <template v-if="showButtonModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Insert Button"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -1926,15 +1974,18 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
                   height="18"
@@ -1979,6 +2030,7 @@
                     }"
                     >Button Style</label
                   ><select
+                    aria-label="Button Style"
                     :style="{
                       background:
                         'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))',
@@ -2159,6 +2211,9 @@
           <template v-if="showTableModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Insert Table Grid"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -2169,12 +2224,13 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <svg
@@ -2381,6 +2437,9 @@
           <template v-if="showLinkModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Insert Hyperlink"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -2391,12 +2450,13 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <svg
@@ -2515,6 +2575,9 @@
           <template v-if="showWidgetModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Insert Component"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -2525,15 +2588,18 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
                   height="18"
@@ -2572,6 +2638,7 @@
                   }"
                   >Select ContentVeda Widget</label
                 ><select
+                  aria-label="Select ContentVeda Widget"
                   :style="{
                     background:
                       'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))',
@@ -2670,6 +2737,9 @@
           <template v-if="showSocialModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Embed Social Post"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -2680,15 +2750,18 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
                   height="18"
@@ -2733,6 +2806,7 @@
                     }"
                     >Platform</label
                   ><select
+                    aria-label="Social Platform"
                     :style="{
                       background:
                         'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))',
@@ -2892,6 +2966,9 @@
           <template v-if="showFormulaModal">
             <div
               class="shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Insert Math Formula"
               :style="{
                 background: 'var(--cv-color-surface-raised, #1e293b)',
                 border:
@@ -2902,12 +2979,13 @@
               }"
             >
               <h3
-                class="flex items-center text-white"
+                class="flex items-center"
                 :style="{
                   fontSize: '18px',
                   fontWeight: 'bold',
                   marginBottom: '20px',
                   gap: '8px',
+                  color: 'var(--cv-color-text-main, #0f172a)',
                 }"
               >
                 <span
@@ -3022,6 +3100,7 @@
       }"
     >
       <textarea
+        aria-label="HTML source code"
         class="w-full flex-1 bg-transparent cv-rte-ok font-mono text-[14px] leading-loose outline-none"
         :value="internalContent"
         @input="async (e) => handleSourceInput(e)"

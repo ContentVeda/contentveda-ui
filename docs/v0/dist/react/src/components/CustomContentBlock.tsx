@@ -131,6 +131,7 @@ function CustomContentBlock(props: CustomContentBlockProps) {
           {blockIsVideo() ? (
             <video
               className="cv-custom-hero-media"
+              aria-hidden="true"
               src={props.media?.url}
               autoPlay
               loop

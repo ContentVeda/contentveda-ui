@@ -130,7 +130,7 @@ export default function CustomContentBlock(props: CustomContentBlockProps) {
       <Show when={state.isBlockBaseWidgetShaped}>
         <div class="cv-custom-hero">
           <Show when={state.blockIsVideo}>
-            <video class="cv-custom-hero-media" src={props.media?.url} autoPlay loop muted playsInline />
+            <video class="cv-custom-hero-media" src={props.media?.url} autoPlay loop muted playsInline aria-hidden="true" />
           </Show>
           <Show when={!state.blockIsVideo}>
             <img class="cv-custom-hero-media" src={props.media?.url} alt={props.media?.altText || ''} />

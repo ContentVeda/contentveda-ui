@@ -62,6 +62,7 @@ Feature: Banner
       | festival     |
       | santa        |
       | sea          |
+      | highlight    |
 
   Scenario: backgroundEffect "none" renders no canvas
     Given I mount the "cv-banner" component as "Banner" with:

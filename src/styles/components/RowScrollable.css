@@ -36,6 +36,12 @@
           border-radius: var(--cv-border-radius-md);
           overflow: hidden;
           scroll-snap-align: start;
+          text-decoration: none;
+        }
+        .cv-scrollable-card:focus-visible,
+        .cv-scrollable-row:focus-visible {
+          outline: 3px solid var(--cv-color-focus, #245066);
+          outline-offset: 2px;
         }
         .cv-scrollable-img-wrap {
           height: 160px;
@@ -91,6 +97,11 @@
           color: var(--cv-color-on-primary, #ffffff);
           transform: translateY(-50%) scale(1.1);
           box-shadow: var(--cv-shadow-accent, 0 4px 12px rgba(36, 80, 102, 0.4));
+        }
+        .cv-scrollable-arrow:focus-visible {
+          outline: 3px solid var(--cv-color-on-media, #ffffff);
+          outline-offset: 2px;
+          box-shadow: 0 0 0 5px var(--cv-color-focus, #245066);
         }
         .cv-scrollable-arrow.prev {
           left: -20px;
