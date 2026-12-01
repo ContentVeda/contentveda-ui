@@ -770,13 +770,13 @@ function initVersionSelect() {
   document.querySelectorAll('.version-select').forEach((select) => {
     select.addEventListener('change', () => {
       const value = select.value;
-      if (!/^(?:\.\.\/)?[a-zA-Z0-9._/-]+\.html$/.test(value)) return;
+      if (!/^(?:\.\.\/)?(?:[a-zA-Z0-9._-]+\/)*[a-zA-Z0-9._-]+\.html$/.test(value)) return;
       const target = new URL(value, window.location.href);
       if (
         target.origin === window.location.origin &&
         (target.protocol === 'http:' || target.protocol === 'https:' || target.protocol === 'file:')
       ) {
-        window.location.assign(target.pathname + target.search + target.hash);
+        window.location.assign(target.href);
       }
     });
   });
