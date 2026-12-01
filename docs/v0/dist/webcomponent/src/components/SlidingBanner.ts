@@ -92,6 +92,7 @@ class SlidingBanner extends HTMLElement {
       previousIndex: 0,
       direction: "next",
       isVisible: false,
+      isPaused: false,
       wrapping: false,
       get shouldMount() {
         return self.props.lazyLoad === false || self.state.isVisible;
@@ -162,7 +163,14 @@ class SlidingBanner extends HTMLElement {
         }
       },
       startAutoPlay() {
-        if (self.state.animContext.intervalId) return;
+        if (self.state.animContext.intervalId || self.state.isPaused) return;
+        if (
+          typeof window !== "undefined" &&
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          return;
+        }
         if (
           self.props.config?.autoStart !== false &&
           self.props.items?.length > 1
@@ -176,6 +184,26 @@ class SlidingBanner extends HTMLElement {
         if (self.state.animContext.intervalId) {
           clearInterval(self.state.animContext.intervalId);
           self.state.animContext.intervalId = null;
+        }
+      },
+      togglePause() {
+        if (self.state.isPaused) {
+          self.state.isPaused = false;
+          self.update();
+          self.state.startAutoPlay();
+        } else {
+          self.state.isPaused = true;
+          self.update();
+          self.state.stopAutoPlay();
+        }
+      },
+      handleKeyDown(e: any) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          self.state.prev();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          self.state.next();
         }
       },
       setupDimensions() {
@@ -254,18 +282,38 @@ class SlidingBanner extends HTMLElement {
       this.state.startAutoPlay();
     };
 
+    // Event handler for 'focus' event on div-sliding-banner-1
+    this.onDivSlidingBanner1Focus = (event) => {
+      this.state.stopAutoPlay();
+    };
+
+    // Event handler for 'blur' event on div-sliding-banner-1
+    this.onDivSlidingBanner1Blur = (event) => {
+      this.state.startAutoPlay();
+    };
+
+    // Event handler for 'keydown' event on div-sliding-banner-1
+    this.onDivSlidingBanner1Keydown = (e) => {
+      this.state.handleKeyDown(e);
+    };
+
     // Event handler for 'click' event on button-sliding-banner-1
     this.onButtonSlidingBanner1Click = (event) => {
-      this.state.prev();
+      this.state.togglePause();
     };
 
     // Event handler for 'click' event on button-sliding-banner-2
     this.onButtonSlidingBanner2Click = (event) => {
-      this.state.next();
+      this.state.prev();
     };
 
     // Event handler for 'click' event on button-sliding-banner-3
     this.onButtonSlidingBanner3Click = (event) => {
+      this.state.next();
+    };
+
+    // Event handler for 'click' event on button-sliding-banner-4
+    this.onButtonSlidingBanner4Click = (event) => {
       const index = this.getScope(event.currentTarget, "index");
       this.state.goTo(index);
     };
@@ -324,12 +372,15 @@ class SlidingBanner extends HTMLElement {
     this._root.innerHTML = `
       <div
         role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured slides"
         data-el="div-sliding-banner-1"
         data-ref="SlidingBanner-rootRef"
       >
         <template data-el="show-sliding-banner">
           <canvas
             class="cv-sliding-banner-canvas"
+            aria-hidden="true"
             data-el="canvas-sliding-banner-1"
             data-ref="SlidingBanner-canvasRef"
           ></canvas>
@@ -339,9 +390,13 @@ class SlidingBanner extends HTMLElement {
         </template>
         <div data-el="div-sliding-banner-2">
           <template data-el="for-sliding-banner">
-            <div data-el="div-sliding-banner-3">
+            <div
+              role="group"
+              aria-roledescription="slide"
+              data-el="div-sliding-banner-3"
+            >
               <template data-el="show-sliding-banner-3">
-                <video data-el="video-sliding-banner-1"></video>
+                <video aria-hidden="true" data-el="video-sliding-banner-1"></video>
               </template>
               <template data-el="show-sliding-banner-4">
                 <div data-el="div-sliding-banner-4"></div>
@@ -380,19 +435,21 @@ class SlidingBanner extends HTMLElement {
                   ></div>
                 </template>
                 <template data-el="show-sliding-banner-8">
-                  <h2 class="cv-sliding-title">
-                    <template data-el="div-sliding-banner-12">
-                      <!-- item.title -->
-                    </template>
-                  </h2>
                   <template data-el="show-sliding-banner-9">
+                    <h2 class="cv-sliding-title">
+                      <template data-el="div-sliding-banner-12">
+                        <!-- item.title -->
+                      </template>
+                    </h2>
+                  </template>
+                  <template data-el="show-sliding-banner-10">
                     <p class="cv-sliding-subtitle">
                       <template data-el="div-sliding-banner-13">
                         <!-- item.subtitle -->
                       </template>
                     </p>
                   </template>
-                  <template data-el="show-sliding-banner-10">
+                  <template data-el="show-sliding-banner-11">
                     <a class="cv-sliding-cta" data-el="a-sliding-banner-1">
                       <template data-el="div-sliding-banner-14">
                         <!-- item.ctaText -->
@@ -404,26 +461,44 @@ class SlidingBanner extends HTMLElement {
             </div>
           </template>
         </div>
-        <template data-el="show-sliding-banner-11">
+        <template data-el="show-sliding-banner-12">
+          <button
+            type="button"
+            class="cv-sliding-pause"
+            data-el="button-sliding-banner-1"
+          >
+            <template data-el="show-sliding-banner-13">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <polygon points="6,4 20,12 6,20"></polygon>
+              </svg>
+            </template>
+            <template data-el="show-sliding-banner-14">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </template>
+          </button>
+        </template>
+        <template data-el="show-sliding-banner-15">
           <button
             type="button"
             class="cv-sliding-arrow prev"
-            aria-label="Previous"
-            data-el="button-sliding-banner-1"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M15 19l-7-7 7-7"></path>
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="cv-sliding-arrow next"
-            aria-label="Next"
+            aria-label="Previous slide"
             data-el="button-sliding-banner-2"
           >
             <svg
@@ -431,15 +506,34 @@ class SlidingBanner extends HTMLElement {
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="cv-sliding-arrow next"
+            aria-label="Next slide"
+            data-el="button-sliding-banner-3"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M9 5l7 7-7 7"></path>
             </svg>
           </button>
         </template>
-        <template data-el="show-sliding-banner-12">
+        <template data-el="show-sliding-banner-16">
           <div class="cv-sliding-dots">
             <template data-el="for-sliding-banner-2">
-              <button type="button" data-el="button-sliding-banner-3"></button>
+              <button type="button" data-el="button-sliding-banner-4"></button>
             </template>
           </div>
         </template>
@@ -564,6 +658,16 @@ class SlidingBanner extends HTMLElement {
           this.onDivSlidingBanner1Mouseleave
         );
         el.addEventListener("mouseleave", this.onDivSlidingBanner1Mouseleave);
+        el.removeEventListener("focus", this.onDivSlidingBanner1Focus);
+        el.addEventListener("focus", this.onDivSlidingBanner1Focus);
+        el.removeEventListener("blur", this.onDivSlidingBanner1Blur);
+        el.addEventListener("blur", this.onDivSlidingBanner1Blur);
+        el.removeEventListener("keydown", this.onDivSlidingBanner1Keydown);
+        el.addEventListener("keydown", this.onDivSlidingBanner1Keydown);
+        el.setAttribute(
+          "aria-busy",
+          this.state.showSkeleton ? "true" : "false"
+        );
         __cvAssignStyle(el.style, {
           height: this.props.config?.height || "",
           minHeight:
@@ -821,6 +925,16 @@ class SlidingBanner extends HTMLElement {
       });
 
     this._root
+      .querySelectorAll("[data-el='show-sliding-banner-9']")
+      .forEach((el) => {
+        const item = this.getScope(el, "item");
+        const whenCondition = item.title;
+        if (whenCondition) {
+          this.showContent(el);
+        }
+      });
+
+    this._root
       .querySelectorAll("[data-el='div-sliding-banner-12']")
       .forEach((el) => {
         const item = this.getScope(el, "item");
@@ -828,7 +942,7 @@ class SlidingBanner extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='show-sliding-banner-9']")
+      .querySelectorAll("[data-el='show-sliding-banner-10']")
       .forEach((el) => {
         const item = this.getScope(el, "item");
         const whenCondition = item.subtitle;
@@ -845,7 +959,7 @@ class SlidingBanner extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='show-sliding-banner-10']")
+      .querySelectorAll("[data-el='show-sliding-banner-11']")
       .forEach((el) => {
         const item = this.getScope(el, "item");
         const whenCondition = item.ctaText;
@@ -858,7 +972,9 @@ class SlidingBanner extends HTMLElement {
       .querySelectorAll("[data-el='a-sliding-banner-1']")
       .forEach((el) => {
         const item = this.getScope(el, "item");
+        const index = this.getScope(el, "index");
         el.setAttribute("href", item.mapLinks?.[0]?.url || undefined);
+        el.setAttribute("tabIndex", index === this.state.currentIndex ? 0 : -1);
       });
 
     this._root
@@ -869,7 +985,49 @@ class SlidingBanner extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='show-sliding-banner-11']")
+      .querySelectorAll("[data-el='show-sliding-banner-12']")
+      .forEach((el) => {
+        const whenCondition =
+          this.props.config?.autoStart !== false &&
+          this.props.items &&
+          this.props.items.length > 1;
+        if (whenCondition) {
+          this.showContent(el);
+        }
+      });
+
+    this._root
+      .querySelectorAll("[data-el='button-sliding-banner-1']")
+      .forEach((el) => {
+        el.setAttribute(
+          "aria-label",
+          this.state.isPaused ? "Resume slideshow" : "Pause slideshow"
+        );
+        el.setAttribute("aria-pressed", this.state.isPaused ? "true" : "false");
+        el.removeEventListener("click", this.onButtonSlidingBanner1Click);
+        el.addEventListener("click", this.onButtonSlidingBanner1Click);
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-sliding-banner-13']")
+      .forEach((el) => {
+        const whenCondition = this.state.isPaused;
+        if (whenCondition) {
+          this.showContent(el);
+        }
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-sliding-banner-14']")
+      .forEach((el) => {
+        const whenCondition = !this.state.isPaused;
+        if (whenCondition) {
+          this.showContent(el);
+        }
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-sliding-banner-15']")
       .forEach((el) => {
         const whenCondition =
           (this.props.config?.showArrows || this.props.config?.showNextPrev) &&
@@ -881,13 +1039,6 @@ class SlidingBanner extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='button-sliding-banner-1']")
-      .forEach((el) => {
-        el.removeEventListener("click", this.onButtonSlidingBanner1Click);
-        el.addEventListener("click", this.onButtonSlidingBanner1Click);
-      });
-
-    this._root
       .querySelectorAll("[data-el='button-sliding-banner-2']")
       .forEach((el) => {
         el.removeEventListener("click", this.onButtonSlidingBanner2Click);
@@ -895,7 +1046,14 @@ class SlidingBanner extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='show-sliding-banner-12']")
+      .querySelectorAll("[data-el='button-sliding-banner-3']")
+      .forEach((el) => {
+        el.removeEventListener("click", this.onButtonSlidingBanner3Click);
+        el.addEventListener("click", this.onButtonSlidingBanner3Click);
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-sliding-banner-16']")
       .forEach((el) => {
         const whenCondition = this.props.config?.showDots;
         if (whenCondition) {
@@ -911,7 +1069,7 @@ class SlidingBanner extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='button-sliding-banner-3']")
+      .querySelectorAll("[data-el='button-sliding-banner-4']")
       .forEach((el) => {
         const index = this.getScope(el, "index");
         el.key = index;
@@ -919,8 +1077,8 @@ class SlidingBanner extends HTMLElement {
           index === this.state.currentIndex ? "active" : ""
         }`;
         el.setAttribute("aria-label", `Go to slide ${index + 1}`);
-        el.removeEventListener("click", this.onButtonSlidingBanner3Click);
-        el.addEventListener("click", this.onButtonSlidingBanner3Click);
+        el.removeEventListener("click", this.onButtonSlidingBanner4Click);
+        el.addEventListener("click", this.onButtonSlidingBanner4Click);
       });
   }
 

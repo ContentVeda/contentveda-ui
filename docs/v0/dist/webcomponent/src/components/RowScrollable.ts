@@ -187,7 +187,11 @@ class RowScrollable extends HTMLElement {
           </h3>
         </template>
         <div class="cv-scrollable-wrapper" data-el="div-row-scrollable-3">
-          <div data-el="div-row-scrollable-4" data-ref="RowScrollable-rowRef">
+          <div
+            role="region"
+            data-el="div-row-scrollable-4"
+            data-ref="RowScrollable-rowRef"
+          >
             <template data-el="for-row-scrollable">
               <a data-el="a-row-scrollable-1">
                 <template data-el="show-row-scrollable-2">
@@ -195,6 +199,7 @@ class RowScrollable extends HTMLElement {
                     <div class="cv-scrollable-img-wrap">
                       <template data-el="show-row-scrollable-4">
                         <video
+                          aria-hidden="true"
                           class="cv-scrollable-img"
                           data-el="video-row-scrollable-1"
                         ></video>
@@ -232,7 +237,7 @@ class RowScrollable extends HTMLElement {
               <button
                 type="button"
                 class="cv-scrollable-arrow prev"
-                aria-label="Previous"
+                aria-label="Scroll left"
                 data-el="button-row-scrollable-1"
               >
                 <svg
@@ -240,6 +245,8 @@ class RowScrollable extends HTMLElement {
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
+                  aria-hidden="true"
+                  focusable="false"
                 >
                   <path d="M15 19l-7-7 7-7"></path>
                 </svg>
@@ -247,7 +254,7 @@ class RowScrollable extends HTMLElement {
               <button
                 type="button"
                 class="cv-scrollable-arrow next"
-                aria-label="Next"
+                aria-label="Scroll right"
                 data-el="button-row-scrollable-2"
               >
                 <svg
@@ -255,6 +262,8 @@ class RowScrollable extends HTMLElement {
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
+                  aria-hidden="true"
+                  focusable="false"
                 >
                   <path d="M9 5l7 7-7 7"></path>
                 </svg>
@@ -381,6 +390,8 @@ class RowScrollable extends HTMLElement {
         el.className = `cv-scrollable-row ${
           this.props.config?.hideScrollbar ? "cv-scrollable-hide-scrollbar" : ""
         }`;
+        el.setAttribute("aria-label", this.props.title || "Scrollable items");
+        el.setAttribute("tabIndex", 0);
       });
 
     this._root
@@ -513,6 +524,7 @@ class RowScrollable extends HTMLElement {
     this._root
       .querySelectorAll("[data-el='button-row-scrollable-1']")
       .forEach((el) => {
+        el.setAttribute("disabled", !this.state.canScrollLeft);
         el.removeEventListener("click", this.onButtonRowScrollable1Click);
         el.addEventListener("click", this.onButtonRowScrollable1Click);
         __cvAssignStyle(el.style, {
@@ -524,6 +536,7 @@ class RowScrollable extends HTMLElement {
     this._root
       .querySelectorAll("[data-el='button-row-scrollable-2']")
       .forEach((el) => {
+        el.setAttribute("disabled", !this.state.canScrollRight);
         el.removeEventListener("click", this.onButtonRowScrollable2Click);
         el.addEventListener("click", this.onButtonRowScrollable2Click);
         __cvAssignStyle(el.style, {

@@ -4,6 +4,7 @@
     :class="`cv-banner ${showSkeleton ? 'cv-image-shimmer' : ''} ${
       className || ''
     }`"
+    :aria-busy="showSkeleton ? 'true' : 'false'"
     :style="{
       backgroundImage:
         shouldMount &&
@@ -21,6 +22,7 @@
   >
     <template v-if="shouldMount && !isLoading && hasVideo">
       <video
+        aria-hidden="true"
         :src="videoUrl"
         :autoPlay="true"
         :loop="true"

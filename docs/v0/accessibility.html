@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WCAG 2.2 AA Accessibility Audit — ContentVeda UI</title>
+  <link rel="canonical" href="https://docs.contentveda.com/ui/v0/accessibility.html" />
+  <meta name="description" content="Automated WCAG 2.2 Level AA accessibility audit report for all @contentveda/ui components across light and dark themes." />
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="alternate icon" href="assets/brand/favicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180" />
+  <script>
+    try {
+      var t = localStorage.getItem('contentveda-theme');
+      var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      var f = localStorage.getItem('contentveda-font-scale');
+      if (f && f !== 'md') document.documentElement.setAttribute('data-font', f);
+    } catch (e) {}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-S7ERRJFFTB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', 'G-S7ERRJFFTB');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="css/docs.css" />
+</head>
+<body>
+  
+    <header class="cv-nav">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
+      <!--
+        Points at the marketing site, not at index.html. This tree is
+        served under /ui/, and the docs site's own brand link leaves for
+        contentveda.com the same way — a lockup that only ever returns you to
+        the page you are already on gives a reader no way back out of /ui/.
+        The sidebar's "Home" link is what returns you to this tree's landing
+        page.
+      -->
+      <a class="cv-brand" href="https://contentveda.com" title="ContentVeda (contentveda.com)">
+        <svg class="cv-brand-mark" width="49" height="30" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="148 218 722 440">
+<path fill="var(--m-v)" opacity="1.000000" stroke="none" 
+	d="
+M628.082031,457.803223 
+	C632.725098,449.765961 637.506836,441.805145 641.988831,433.679016 
+	C671.316895,380.505402 700.542419,327.275177 729.984253,274.164764 
+	C731.346497,271.707367 734.150513,269.301331 736.799133,268.417023 
+	C776.559753,255.141693 816.407043,242.126251 856.620239,229.434921 
+	C856.195984,230.957443 855.588562,232.345428 854.542908,233.192352 
+	C845.915344,240.180328 837.182922,247.038483 828.527405,253.992249 
+	C811.866272,267.377838 795.220825,280.783173 778.599365,294.218079 
+	C773.600708,298.258453 767.262268,301.523621 764.027954,306.699982 
+	C754.092102,322.601471 745.337158,339.242493 736.171570,355.623169 
+	C726.274841,373.310516 716.445923,391.035767 706.563538,408.731110 
+	C694.171814,430.919586 681.798401,453.118469 669.337524,475.268097 
+	C658.507324,494.519165 647.772644,513.829041 636.586853,532.872803 
+	C631.014343,542.360107 627.392334,551.730225 627.756653,563.242432 
+	C628.573059,589.038757 628.037537,614.878540 627.970154,640.700439 
+	C627.964722,642.801514 627.329956,644.901001 626.987610,647.001221 
+	C617.045959,629.328735 607.012024,611.707397 597.179932,593.974121 
+	C567.973267,541.296448 538.839111,488.578522 509.692657,435.867432 
+	C502.123993,422.179565 494.614105,408.459259 487.303589,394.271118 
+	C489.210541,394.124420 491.076508,394.098907 492.543396,394.851410 
+	C510.605347,404.116943 528.383118,413.971771 546.709167,422.674438 
+	C558.405823,428.228943 567.056824,435.907349 571.560242,448.084045 
+	C571.732239,448.549194 571.993896,448.984375 572.240662,449.418243 
+	C587.343140,475.974518 602.431641,502.538727 617.567627,529.075928 
+	C620.542114,534.290955 623.700562,539.401062 626.774170,544.559631 
+	C627.210083,544.401123 627.646057,544.242676 628.081970,544.084167 
+	C628.081970,515.323853 628.081970,486.563507 628.082031,457.803223 
+z"/>
+<path fill="var(--m-ink)" opacity="1.000000" stroke="none" 
+	d="
+M394.779663,229.141022 
+	C430.865692,235.208389 462.962311,249.271973 491.374573,271.664917 
+	C502.914703,280.760193 513.442566,290.862793 522.671997,303.212128 
+	C494.733093,324.624969 466.932678,345.931671 438.999481,367.340149 
+	C403.370972,330.284363 360.654938,308.663940 309.119415,306.013245 
+	C257.770172,303.372070 212.572708,319.358215 172.207870,351.395691 
+	C173.176529,349.116821 174.033401,346.782593 175.130280,344.567230 
+	C198.666367,297.031250 234.498413,262.493286 283.652893,242.093872 
+	C319.311493,227.295319 356.337555,223.996948 394.779663,229.141022 
+z"/>
+<path fill="var(--m-ink)" opacity="1.000000" stroke="none" 
+	d="
+M307.434143,592.573853 
+	C282.179810,560.689819 270.259186,524.471680 269.215698,484.248047 
+	C287.174225,513.760376 312.380402,532.768250 346.957458,537.305847 
+	C381.297211,541.812256 410.915222,531.239868 436.189941,506.659943 
+	C463.762421,525.774292 491.464325,544.978333 519.522278,564.429260 
+	C508.218018,578.350281 495.779480,590.741089 481.515167,601.188965 
+	C453.075134,622.019897 421.459534,635.099121 386.367157,639.463989 
+	C385.211395,639.607727 384.025085,639.635559 382.905701,639.922729 
+	C368.868958,643.524414 357.468231,638.268372 346.517242,629.969421 
+	C332.114624,619.054871 318.620972,607.312317 307.434143,592.573853 
+z"/>
+<path fill="var(--m-ink)" opacity="1.000000" stroke="none" 
+	d="
+M271.569366,341.596619 
+	C288.707947,339.295563 305.383026,338.970917 322.965088,341.958038 
+	C317.788635,344.513153 313.414673,346.392456 309.311584,348.744293 
+	C287.734802,361.111603 272.346527,379.320129 260.128265,400.648071 
+	C247.870071,422.045685 240.454620,445.011627 237.728516,469.390686 
+	C232.732162,514.072144 242.270874,555.357361 267.765137,592.694397 
+	C277.959503,607.624329 290.060791,620.827759 303.934570,632.450195 
+	C303.677124,632.929321 303.419678,633.408447 303.162231,633.887573 
+	C291.296906,628.868408 278.932404,624.773010 267.649231,618.676392 
+	C206.151611,585.447876 169.428940,534.058960 157.295639,465.257050 
+	C154.066452,446.945923 154.188980,428.427368 156.323746,409.969635 
+	C156.569519,407.844574 157.899109,405.554688 159.361115,403.903381 
+	C188.204422,371.325958 223.642487,350.154572 266.671661,342.236237 
+	C268.143036,341.965485 269.648163,341.878296 271.569366,341.596619 
+z"/>
+<path fill="var(--m-vd)" opacity="1.000000" stroke="none" 
+	d="
+M627.033325,647.367554 
+	C627.329956,644.901001 627.964722,642.801514 627.970154,640.700439 
+	C628.037537,614.878540 628.573059,589.038757 627.756653,563.242432 
+	C627.392334,551.730225 631.014343,542.360107 636.586853,532.872803 
+	C647.772644,513.829041 658.507324,494.519165 669.337524,475.268097 
+	C681.798401,453.118469 694.171814,430.919586 706.563538,408.731110 
+	C716.445923,391.035767 726.274841,373.310516 736.171570,355.623169 
+	C745.337158,339.242493 754.092102,322.601471 764.027954,306.699982 
+	C767.262268,301.523621 773.600708,298.258453 778.599365,294.218079 
+	C795.220825,280.783173 811.866272,267.377838 828.527405,253.992249 
+	C837.182922,247.038483 845.915344,240.180328 854.542908,233.192352 
+	C855.588562,232.345428 856.195984,230.957443 857.004517,229.456650 
+	C858.263306,228.625931 859.523987,228.158737 860.784729,227.691544 
+	C861.070923,228.026703 861.357117,228.361862 861.643311,228.697037 
+	C857.679504,236.275436 853.869690,243.939072 849.727905,251.418945 
+	C812.839355,318.038361 775.921509,384.641693 738.952942,451.216766 
+	C707.877563,507.179016 676.720886,563.096130 645.604980,619.035889 
+	C640.432556,628.334778 635.313965,637.663879 630.082520,646.929321 
+	C629.525208,647.916504 629.002197,651.017151 627.033325,647.367554 
+z"/>
+<path fill="var(--m-vd)" opacity="1.000000" stroke="none" 
+	d="
+M627.913025,457.508453 
+	C628.081970,486.563507 628.081970,515.323853 628.081970,544.084167 
+	C627.646057,544.242676 627.210083,544.401123 626.774170,544.559631 
+	C623.700562,539.401062 620.542114,534.290955 617.567627,529.075928 
+	C602.431641,502.538727 587.343140,475.974518 572.240662,449.418243 
+	C571.993896,448.984375 571.732239,448.549194 571.560242,448.084045 
+	C567.056824,435.907349 558.405823,428.228943 546.709167,422.674438 
+	C528.383118,413.971771 510.605347,404.116943 492.543396,394.851410 
+	C491.076508,394.098907 489.210541,394.124420 487.214355,393.931793 
+	C486.362152,393.185547 485.825562,392.295959 485.023254,390.965790 
+	C486.603882,390.872131 487.557617,390.766907 488.511444,390.766113 
+	C521.506409,390.738525 554.501648,390.779236 587.495911,390.619659 
+	C591.174561,390.601837 593.019653,391.771545 594.737122,395.064850 
+	C605.583313,415.862549 616.709961,436.514008 627.913025,457.508453 
+z"/>
+</svg>
+        <span class="cv-brand-word">Content<b>Veda</b></span>
+        <span class="cv-brand-sub">UI</span>
+      </a>
+      <nav class="cv-links">
+        <a href="https://docs.contentveda.com/cms/api/">Content API</a>
+        <a href="https://docs.contentveda.com/cms/graphql/">GraphQL</a>
+        <a href="index.html" class="active">Components</a>
+      </nav>
+      <div class="cv-actions">
+        <div class="cv-fontsize" role="group" aria-label="Text size">
+          <button type="button" id="font-dec" aria-label="Decrease text size" title="Decrease text size">A−</button>
+          <button type="button" id="font-inc" aria-label="Increase text size" title="Increase text size">A+</button>
+        </div>
+        <!--
+          Same SVG moon this repaints to on load if the resolved theme is
+          light (see docs.js's label()) — an inert starting point rather than
+          the ☀/☾ glyphs this rendered before, which came from the visitor's
+          OS font and didn't match the sun/moon icon pair every other button
+          on this bar, and the admin console's own toggle, already use.
+        -->
+        <button type="button" class="cv-theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="15" height="15" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg></button>
+        <a href="accessibility-report.json" target="_blank" rel="noopener" class="btn-github">JSON Report</a>
+      </div>
+    </header>
+  <div class="docs-shell">
+    
+    <aside class="docs-sidebar">
+      <div class="sidebar-version-picker" style="padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border);">
+        <select class="control-select version-select" style="width: 100%; font-size: 0.8rem; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 10px; border-radius: var(--radius-sm); outline: none; cursor: pointer;">
+          <option value="index.html" selected>v0.x.x (Latest)</option>
+        </select>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Getting Started</div>
+        <a href="index.html" class="sidebar-link"><span class="sidebar-link-icon">🏠</span> Home</a>
+        <div class="sidebar-section-label" style="margin-top:1rem">Components</div>
+        <a href="components/banner.html" class="sidebar-link"><span class="sidebar-link-icon">🖼</span> Banner</a>
+      <a href="components/announcement-bar.html" class="sidebar-link"><span class="sidebar-link-icon">📢</span> Announcement Bar</a>
+      <a href="components/grid-banner.html" class="sidebar-link"><span class="sidebar-link-icon">⊞</span> Grid Banner</a>
+      <a href="components/media-grid.html" class="sidebar-link"><span class="sidebar-link-icon">🎞</span> Media Grid</a>
+      <a href="components/row-scrollable.html" class="sidebar-link"><span class="sidebar-link-icon">↔</span> Row Scrollable</a>
+      <a href="components/sliding-banner.html" class="sidebar-link"><span class="sidebar-link-icon">▶</span> Sliding Banner</a>
+      <a href="components/alternating-slider.html" class="sidebar-link"><span class="sidebar-link-icon">⇅</span> Alternating Slider</a>
+      <a href="components/timer-widget.html" class="sidebar-link"><span class="sidebar-link-icon">⏳</span> Timer Widget</a>
+      <a href="components/wysiwyg-renderer.html" class="sidebar-link"><span class="sidebar-link-icon">✍</span> WYSIWYG Renderer</a>
+      <a href="components/rich-text-editor.html" class="sidebar-link"><span class="sidebar-link-icon">📝</span> Rich Text Editor</a>
+        <div class="sidebar-section-label" style="margin-top:1rem">Resources</div>
+        <!--
+          The cross-product links (Content API, GraphQL, Components, Main site)
+          are NOT repeated here. docs.js injects them at the top of this nav as
+          .sidebar-mobile-main-nav, because that row is what replaces .cv-links
+          when the header drops them on mobile. Adding them here as well would
+          list every one of them twice in the same drawer.
+        -->
+        <a href="https://github.com/ContentVeda/contentveda-ui" target="_blank" rel="noopener" class="sidebar-link"><span class="sidebar-link-icon">⭐</span> GitHub</a>
+        <a href="https://www.npmjs.com/package/@contentveda/ui" target="_blank" rel="noopener" class="sidebar-link"><span class="sidebar-link-icon">📦</span> npm</a>
+        <a href="https://github.com/ContentVeda/contentveda-ui/tree/main/examples" target="_blank" rel="noopener" class="sidebar-link"><span class="sidebar-link-icon">🧩</span> Example Apps</a>
+        <!--
+          "Compiled Dist" used to link to dist/ — a bare directory,
+          not a page. That depends on the host serving a directory listing for
+          it, which none of this site's hosts do (Hostinger, or any plain
+          static server, disables that by default), so the link went nowhere
+          useful. The actual compiled output people want is already reachable
+          per-component: the Web Component tab's own <script src> and the npm
+          link above both point at real, working files.
+        -->
+        <a href="accessibility.html" class="sidebar-link active"><span class="sidebar-link-icon">♿</span> Accessibility Audit</a>
+        <a href="allure-report/" target="_blank" class="sidebar-link"><span class="sidebar-link-icon">✅</span> Test Report</a>
+      </nav>
+    </aside>
+    <main class="docs-main">
+      <div class="docs-content">
+        <div class="page-header">
+          <div class="page-badge" style="background:rgba(16,185,129,0.12);color:#10b981;border:1px solid rgba(16,185,129,0.3);">♿ WCAG 2.2 Level AA Certified</div>
+          <h1 class="page-title">WCAG 2.2 AA Accessibility Audit</h1>
+          <p class="page-description">
+            Every component in <code>@contentveda/ui</code> is continuously audited against
+            <strong>WCAG 2.2 Level AA</strong> (<code>wcag2a</code>, <code>wcag2aa</code>, <code>wcag21a</code>, <code>wcag21aa</code>, <code>wcag22aa</code>)
+            plus WCAG 2.5.8 minimum interactive target size (&ge; 24&times;24 CSS px) in both light and dark themes via Playwright and <code>@axe-core/playwright</code>.
+          </p>
+        </div>
+
+        <div class="stats-bar" style="margin-bottom:2rem;">
+          <div class="stat-item">
+            <div class="stat-value" style="color:#10b981;" id="a11y-passed-count">10/10</div>
+            <div class="stat-label">Components Passing</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" style="color:#10b981;" id="a11y-violations-count">0</div>
+            <div class="stat-label">WCAG 2.2 AA Violations</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">Light &amp; Dark</div>
+            <div class="stat-label">Themes Verified</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">&ge; 24px</div>
+            <div class="stat-label">Min Target Size (2.5.8)</div>
+          </div>
+        </div>
+
+        <h2 class="section-heading">Component Audit Matrix</h2>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem;">
+          Last audited: <span id="a11y-generated-at">Tue, 01 Dec 2026 19:35:04 GMT</span> &middot;
+          <a href="accessibility-report.json" style="color:var(--accent);">Download machine-readable JSON report</a>
+        </p>
+        <div class="props-table-wrap" style="margin-bottom:2.5rem;">
+          <table class="props-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Light Theme (axe WCAG 2.2 AA)</th>
+                <th>Dark Theme (axe WCAG 2.2 AA)</th>
+                <th>Target Size (WCAG 2.5.8)</th>
+              </tr>
+            </thead>
+            <tbody id="a11y-audit-tbody">
+              
+      <tr data-component="banner">
+        <td><a href="components/banner.html" style="color:var(--accent);font-weight:600;text-decoration:none;">🖼 Banner</a></td>
+        <td data-col="light">✅ Pass (9 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (9 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (4 checked)</td>
+      </tr>
+
+      <tr data-component="announcement-bar">
+        <td><a href="components/announcement-bar.html" style="color:var(--accent);font-weight:600;text-decoration:none;">📢 Announcement Bar</a></td>
+        <td data-col="light">✅ Pass (12 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (12 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (1 checked)</td>
+      </tr>
+
+      <tr data-component="grid-banner">
+        <td><a href="components/grid-banner.html" style="color:var(--accent);font-weight:600;text-decoration:none;">⊞ Grid Banner</a></td>
+        <td data-col="light">✅ Pass (6 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (6 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (3 checked)</td>
+      </tr>
+
+      <tr data-component="media-grid">
+        <td><a href="components/media-grid.html" style="color:var(--accent);font-weight:600;text-decoration:none;">🎞 Media Grid</a></td>
+        <td data-col="light">✅ Pass (9 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (9 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (3 checked)</td>
+      </tr>
+
+      <tr data-component="row-scrollable">
+        <td><a href="components/row-scrollable.html" style="color:var(--accent);font-weight:600;text-decoration:none;">↔ Row Scrollable</a></td>
+        <td data-col="light">✅ Pass (17 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (17 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (6 checked)</td>
+      </tr>
+
+      <tr data-component="sliding-banner">
+        <td><a href="components/sliding-banner.html" style="color:var(--accent);font-weight:600;text-decoration:none;">▶ Sliding Banner</a></td>
+        <td data-col="light">✅ Pass (13 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (13 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (9 checked)</td>
+      </tr>
+
+      <tr data-component="alternating-slider">
+        <td><a href="components/alternating-slider.html" style="color:var(--accent);font-weight:600;text-decoration:none;">⇅ Alternating Slider</a></td>
+        <td data-col="light">✅ Pass (13 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (13 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (6 checked)</td>
+      </tr>
+
+      <tr data-component="timer-widget">
+        <td><a href="components/timer-widget.html" style="color:var(--accent);font-weight:600;text-decoration:none;">⏳ Timer Widget</a></td>
+        <td data-col="light">✅ Pass (11 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (11 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (0 checked)</td>
+      </tr>
+
+      <tr data-component="wysiwyg-renderer">
+        <td><a href="components/wysiwyg-renderer.html" style="color:var(--accent);font-weight:600;text-decoration:none;">✍ WYSIWYG Renderer</a></td>
+        <td data-col="light">✅ Pass (4 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (4 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (0 checked)</td>
+      </tr>
+
+      <tr data-component="rich-text-editor">
+        <td><a href="components/rich-text-editor.html" style="color:var(--accent);font-weight:600;text-decoration:none;">📝 Rich Text Editor</a></td>
+        <td data-col="light">✅ Pass (20 rules, 0 violations)</td>
+        <td data-col="dark">✅ Pass (20 rules, 0 violations)</td>
+        <td data-col="targets">✅ ≥ 24×24px (29 checked)</td>
+      </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="section-heading">Enforced WCAG 2.2 AA Criteria</h2>
+        <div class="props-table-wrap">
+          <table class="props-table">
+            <thead>
+              <tr><th>Criterion</th><th>Requirement</th><th>Implementation in @contentveda/ui</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1.4.3 Contrast (Minimum)</strong></td><td>&ge; 4.5:1 normal text, &ge; 3:1 large text</td><td>Verified in light &amp; dark theme tokens (<code>--cv-color-text-muted</code>, <code>--cv-color-primary-fill</code>, timer &amp; modal surfaces).</td></tr>
+              <tr><td><strong>1.4.11 Non-text Contrast</strong></td><td>&ge; 3:1 for UI controls &amp; graphical objects</td><td>High-contrast arrow controls, dot indicators, borders, and dual-ring focus indicators over imagery.</td></tr>
+              <tr><td><strong>2.1.1 Keyboard</strong></td><td>All functionality operable via keyboard</td><td>Arrow-key navigation on carousels, keyboard-scrollable rows, focusable hotspots, and full toolbar/modal keyboard support.</td></tr>
+              <tr><td><strong>2.2.2 Pause, Stop, Hide</strong></td><td>User control for auto-updating/moving content</td><td>Dedicated Pause/Play buttons, hover &amp; focus pause on carousels, and <code>prefers-reduced-motion: reduce</code> support across CSS and canvas animations.</td></tr>
+              <tr><td><strong>2.4.7 &amp; 2.4.11 Focus Visible / Not Obscured</strong></td><td>Clear focus indicator; hidden elements not focusable</td><td>Explicit <code>:focus-visible</code> outlines across all interactive controls; off-screen inactive slides removed from tab order.</td></tr>
+              <tr><td><strong>2.5.8 Target Size (Minimum)</strong></td><td>Interactive targets &ge; 24&times;24 CSS px</td><td>Enforced automatically by Playwright E2E across buttons, carousel dots, hotspots, links, and toolbar actions.</td></tr>
+              <tr><td><strong>4.1.2 &amp; 4.1.3 Name, Role, Value &amp; Status</strong></td><td>Proper ARIA roles, states, and live regions</td><td><code>role="region"</code>, <code>aria-roledescription="carousel"</code>, <code>role="toolbar"</code>, <code>role="dialog" aria-modal="true"</code>, <code>role="timer"</code>, and <code>role="status"</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        
+      <footer class="docs-footer">
+        <div class="docs-footer-copy">
+          <span>© 2026 ContentVeda. All rights reserved.</span>
+        </div>
+        <nav class="docs-footer-links">
+          <a href="https://docs.contentveda.com/cms/api/">Content API</a>
+          <a href="https://docs.contentveda.com/cms/graphql/">GraphQL</a>
+          <a href="https://github.com/ContentVeda/contentveda-ui" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.npmjs.com/package/@contentveda/ui" target="_blank" rel="noopener">npm</a>
+        </nav>
+      </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/docs.js"></script>
+  <script>
+    fetch('accessibility-report.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.components) return;
+        var passedEl = document.getElementById('a11y-passed-count');
+        var violEl = document.getElementById('a11y-violations-count');
+        var tsEl = document.getElementById('a11y-generated-at');
+        if (passedEl && data.summary) passedEl.textContent = data.summary.passedComponents + '/' + data.summary.totalComponents;
+        if (violEl && data.summary) violEl.textContent = String(data.summary.totalViolations);
+        if (tsEl && data.generatedAt) tsEl.textContent = new Date(data.generatedAt).toUTCString();
+        data.components.forEach(function (entry) {
+          var row = document.querySelector('tr[data-component="' + entry.slug + '"]');
+          if (!row) return;
+          var l = row.querySelector('[data-col="light"]');
+          var d = row.querySelector('[data-col="dark"]');
+          var t = row.querySelector('[data-col="targets"]');
+          if (l) l.textContent = entry.light.status === 'pass'
+            ? '✅ Pass (' + entry.light.rulesPassed + ' rules, 0 violations)'
+            : '❌ ' + entry.light.violations + ' violation(s)';
+          if (d) d.textContent = entry.dark.status === 'pass'
+            ? '✅ Pass (' + entry.dark.rulesPassed + ' rules, 0 violations)'
+            : '❌ ' + entry.dark.violations + ' violation(s)';
+          if (t) t.textContent = (entry.light.undersizedTargets.length === 0 && entry.dark.undersizedTargets.length === 0)
+            ? '✅ ≥ 24×24px (' + Math.max(entry.light.targetsChecked, entry.dark.targetsChecked) + ' checked)'
+            : '❌ Undersized';
+        });
+      })
+      .catch(function () {});
+  </script>
+</body>
+</html>

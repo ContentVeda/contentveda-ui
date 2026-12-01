@@ -28,13 +28,13 @@
 .cv-custom-entry-title {
   margin-top: 0;
   margin-bottom: var(--cv-spacing-sm);
-  color: var(--cv-color-text-main, #f8fafc);
+  color: var(--cv-color-text-main, #0f172a);
   font-size: var(--cv-font-size-subtitle);
 }
 
 .cv-custom-entry-fields {
   margin: 0;
-  color: var(--cv-color-text-main, #f8fafc);
+  color: var(--cv-color-text-main, #0f172a);
 }
 
 .cv-custom-entry-media {

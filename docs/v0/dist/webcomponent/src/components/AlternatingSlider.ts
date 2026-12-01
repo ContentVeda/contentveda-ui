@@ -62,6 +62,7 @@ class AlternatingSlider extends HTMLElement {
       currentIndex: 0,
       intervalId: null,
       isVisible: false,
+      isPaused: false,
       get shouldMount() {
         return self.props.lazyLoad === false || self.state.isVisible;
       },
@@ -101,6 +102,14 @@ class AlternatingSlider extends HTMLElement {
         self.update();
       },
       startAutoPlay() {
+        if (self.state.intervalId || self.state.isPaused) return;
+        if (
+          typeof window !== "undefined" &&
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          return;
+        }
         if (
           self.props.config?.autoStart !== false &&
           self.state.totalSlides > 1
@@ -114,6 +123,28 @@ class AlternatingSlider extends HTMLElement {
       stopAutoPlay() {
         if (self.state.intervalId) {
           clearInterval(self.state.intervalId);
+          self.state.intervalId = null;
+          self.update();
+        }
+      },
+      togglePause() {
+        if (self.state.isPaused) {
+          self.state.isPaused = false;
+          self.update();
+          self.state.startAutoPlay();
+        } else {
+          self.state.isPaused = true;
+          self.update();
+          self.state.stopAutoPlay();
+        }
+      },
+      handleKeyDown(e: any) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          self.state.prev();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          self.state.next();
         }
       },
       observerBox: {
@@ -149,18 +180,38 @@ class AlternatingSlider extends HTMLElement {
       this.state.startAutoPlay();
     };
 
+    // Event handler for 'focus' event on div-alternating-slider-1
+    this.onDivAlternatingSlider1Focus = (event) => {
+      this.state.stopAutoPlay();
+    };
+
+    // Event handler for 'blur' event on div-alternating-slider-1
+    this.onDivAlternatingSlider1Blur = (event) => {
+      this.state.startAutoPlay();
+    };
+
+    // Event handler for 'keydown' event on div-alternating-slider-1
+    this.onDivAlternatingSlider1Keydown = (e) => {
+      this.state.handleKeyDown(e);
+    };
+
     // Event handler for 'click' event on button-alternating-slider-1
     this.onButtonAlternatingSlider1Click = (event) => {
-      this.state.prev();
+      this.state.togglePause();
     };
 
     // Event handler for 'click' event on button-alternating-slider-2
     this.onButtonAlternatingSlider2Click = (event) => {
-      this.state.next();
+      this.state.prev();
     };
 
     // Event handler for 'click' event on button-alternating-slider-3
     this.onButtonAlternatingSlider3Click = (event) => {
+      this.state.next();
+    };
+
+    // Event handler for 'click' event on button-alternating-slider-4
+    this.onButtonAlternatingSlider4Click = (event) => {
       const index = this.getScope(event.currentTarget, "index");
       this.state.goTo(index);
     };
@@ -205,6 +256,8 @@ class AlternatingSlider extends HTMLElement {
     this._root.innerHTML = `
       <div
         role="region"
+        aria-roledescription="carousel"
+        aria-label="Alternating slider"
         data-el="div-alternating-slider-1"
         data-ref="AlternatingSlider-rootRef"
       >
@@ -224,7 +277,10 @@ class AlternatingSlider extends HTMLElement {
                           data-el="a-alternating-slider-1"
                         >
                           <template data-el="show-alternating-slider-4">
-                            <video data-el="video-alternating-slider-1"></video>
+                            <video
+                              aria-hidden="true"
+                              data-el="video-alternating-slider-1"
+                            ></video>
                           </template>
                           <template data-el="show-alternating-slider-5">
                             <div data-el="div-alternating-slider-6"></div>
@@ -279,7 +335,10 @@ class AlternatingSlider extends HTMLElement {
                       <template data-el="show-alternating-slider-10">
                         <div class="cv-alt-content-wrap">
                           <template data-el="show-alternating-slider-11">
-                            <video data-el="video-alternating-slider-2"></video>
+                            <video
+                              aria-hidden="true"
+                              data-el="video-alternating-slider-2"
+                            ></video>
                           </template>
                           <template data-el="show-alternating-slider-12">
                             <div data-el="div-alternating-slider-15"></div>
@@ -341,23 +400,41 @@ class AlternatingSlider extends HTMLElement {
         <template data-el="show-alternating-slider-17">
           <button
             type="button"
-            class="cv-alt-arrow prev"
-            aria-label="Previous"
+            class="cv-alt-pause"
             data-el="button-alternating-slider-1"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M15 19l-7-7 7-7"></path>
-            </svg>
+            <template data-el="show-alternating-slider-18">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <polygon points="6,4 20,12 6,20"></polygon>
+              </svg>
+            </template>
+            <template data-el="show-alternating-slider-19">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </template>
           </button>
+        </template>
+        <template data-el="show-alternating-slider-20">
           <button
             type="button"
-            class="cv-alt-arrow next"
-            aria-label="Next"
+            class="cv-alt-arrow prev"
+            aria-label="Previous slide"
             data-el="button-alternating-slider-2"
           >
             <svg
@@ -365,15 +442,34 @@ class AlternatingSlider extends HTMLElement {
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="cv-alt-arrow next"
+            aria-label="Next slide"
+            data-el="button-alternating-slider-3"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M9 5l7 7-7 7"></path>
             </svg>
           </button>
         </template>
-        <template data-el="show-alternating-slider-18">
+        <template data-el="show-alternating-slider-21">
           <div class="cv-alt-dots">
             <template data-el="for-alternating-slider-3">
-              <button type="button" data-el="button-alternating-slider-3"></button>
+              <button type="button" data-el="button-alternating-slider-4"></button>
             </template>
           </div>
         </template>
@@ -468,6 +564,16 @@ class AlternatingSlider extends HTMLElement {
         el.addEventListener(
           "mouseleave",
           this.onDivAlternatingSlider1Mouseleave
+        );
+        el.removeEventListener("focus", this.onDivAlternatingSlider1Focus);
+        el.addEventListener("focus", this.onDivAlternatingSlider1Focus);
+        el.removeEventListener("blur", this.onDivAlternatingSlider1Blur);
+        el.addEventListener("blur", this.onDivAlternatingSlider1Blur);
+        el.removeEventListener("keydown", this.onDivAlternatingSlider1Keydown);
+        el.addEventListener("keydown", this.onDivAlternatingSlider1Keydown);
+        el.setAttribute(
+          "aria-busy",
+          this.state.showSkeleton ? "true" : "false"
         );
         __cvAssignStyle(el.style, {
           height: this.props.config?.height || "",
@@ -581,7 +687,12 @@ class AlternatingSlider extends HTMLElement {
     this._root
       .querySelectorAll("[data-el='a-alternating-slider-1']")
       .forEach((el) => {
+        const slideIndex = this.getScope(el, "slideIndex");
         el.setAttribute("href", slideRow[colIndex].mapLinks[0].url);
+        el.setAttribute(
+          "tabIndex",
+          slideIndex === this.state.currentIndex ? 0 : -1
+        );
         __cvAssignStyle(el.style, {
           display: "block",
           textDecoration: "none",
@@ -930,9 +1041,7 @@ class AlternatingSlider extends HTMLElement {
       .querySelectorAll("[data-el='show-alternating-slider-17']")
       .forEach((el) => {
         const whenCondition =
-          this.props.config?.showArrows &&
-          (!this.props.config?.hideArrowsIfNoScroll ||
-            this.state.slideSets.length > 1);
+          this.props.config?.autoStart !== false && this.state.totalSlides > 1;
         if (whenCondition) {
           this.showContent(el);
         }
@@ -941,8 +1050,43 @@ class AlternatingSlider extends HTMLElement {
     this._root
       .querySelectorAll("[data-el='button-alternating-slider-1']")
       .forEach((el) => {
+        el.setAttribute(
+          "aria-label",
+          this.state.isPaused ? "Resume slideshow" : "Pause slideshow"
+        );
+        el.setAttribute("aria-pressed", this.state.isPaused ? "true" : "false");
         el.removeEventListener("click", this.onButtonAlternatingSlider1Click);
         el.addEventListener("click", this.onButtonAlternatingSlider1Click);
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-alternating-slider-18']")
+      .forEach((el) => {
+        const whenCondition = this.state.isPaused;
+        if (whenCondition) {
+          this.showContent(el);
+        }
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-alternating-slider-19']")
+      .forEach((el) => {
+        const whenCondition = !this.state.isPaused;
+        if (whenCondition) {
+          this.showContent(el);
+        }
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-alternating-slider-20']")
+      .forEach((el) => {
+        const whenCondition =
+          this.props.config?.showArrows &&
+          (!this.props.config?.hideArrowsIfNoScroll ||
+            this.state.slideSets.length > 1);
+        if (whenCondition) {
+          this.showContent(el);
+        }
       });
 
     this._root
@@ -953,7 +1097,14 @@ class AlternatingSlider extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='show-alternating-slider-18']")
+      .querySelectorAll("[data-el='button-alternating-slider-3']")
+      .forEach((el) => {
+        el.removeEventListener("click", this.onButtonAlternatingSlider3Click);
+        el.addEventListener("click", this.onButtonAlternatingSlider3Click);
+      });
+
+    this._root
+      .querySelectorAll("[data-el='show-alternating-slider-21']")
       .forEach((el) => {
         const whenCondition = this.props.config?.showDots;
         if (whenCondition) {
@@ -969,15 +1120,15 @@ class AlternatingSlider extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='button-alternating-slider-3']")
+      .querySelectorAll("[data-el='button-alternating-slider-4']")
       .forEach((el) => {
         el.key = `dot-${index}`;
         el.className = `cv-alt-dot ${
           index === this.state.currentIndex ? "active" : ""
         }`;
         el.setAttribute("aria-label", `Go to slide ${index + 1}`);
-        el.removeEventListener("click", this.onButtonAlternatingSlider3Click);
-        el.addEventListener("click", this.onButtonAlternatingSlider3Click);
+        el.removeEventListener("click", this.onButtonAlternatingSlider4Click);
+        el.addEventListener("click", this.onButtonAlternatingSlider4Click);
       });
   }
 

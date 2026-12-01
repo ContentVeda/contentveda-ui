@@ -23,6 +23,7 @@
           <template v-if="!showSkeleton">
             <template v-if="item.media?.type === 'video'">
               <video
+                aria-hidden="true"
                 class="cv-grid-img"
                 :src="item.media?.url"
                 :autoPlay="true"
@@ -42,7 +43,7 @@
               <img
                 class="cv-grid-img"
                 :src="item.media?.url"
-                :alt="item.title"
+                :alt="item.title || ''"
                 :style="{
                   objectFit: 'cover',
                   width: '100%',

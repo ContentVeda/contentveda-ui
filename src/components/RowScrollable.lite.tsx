@@ -130,6 +130,9 @@ export default function RowScrollable(props: RowScrollableProps) {
         <div
           ref={rowRef}
           class={`cv-scrollable-row ${props.config?.hideScrollbar ? 'cv-scrollable-hide-scrollbar' : ''}`}
+          role="region"
+          aria-label={props.title || 'Scrollable items'}
+          tabIndex={0}
         >
           {props.items?.map((item) => (
             <a
@@ -141,7 +144,7 @@ export default function RowScrollable(props: RowScrollableProps) {
                 {item.media?.url && (
                   <div class="cv-scrollable-img-wrap">
                     <Show when={item.media?.type === 'video'}>
-                      <video src={item.media?.url} autoPlay loop muted playsInline class="cv-scrollable-img" />
+                      <video src={item.media?.url} autoPlay loop muted playsInline aria-hidden="true" class="cv-scrollable-img" />
                     </Show>
                     <Show when={item.media?.type !== 'video'}>
                       <img src={item.media?.url} alt={item.title || ''} class="cv-scrollable-img" />
@@ -162,26 +165,28 @@ export default function RowScrollable(props: RowScrollableProps) {
             <button
               type="button"
               class="cv-scrollable-arrow prev"
-              aria-label="Previous"
+              aria-label="Scroll left"
+              disabled={!state.canScrollLeft}
               onClick={() => state.scroll('left')}
               style={{
                 opacity: !state.canScrollLeft ? '0.35' : '1',
                 pointerEvents: !state.canScrollLeft ? 'none' : 'auto'
               }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M15 19l-7-7 7-7"/></svg>
             </button>
             <button
               type="button"
               class="cv-scrollable-arrow next"
-              aria-label="Next"
+              aria-label="Scroll right"
+              disabled={!state.canScrollRight}
               onClick={() => state.scroll('right')}
               style={{
                 opacity: !state.canScrollRight ? '0.35' : '1',
                 pointerEvents: !state.canScrollRight ? 'none' : 'auto'
               }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
         </Show>

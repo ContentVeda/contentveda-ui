@@ -55,6 +55,7 @@ Feature: SlidingBanner
       | festival     |
       | santa        |
       | sea          |
+      | highlight    |
 
   Scenario: Autoplay advances to the next slide
     Given I mount the "cv-sliding-banner" component as "SlidingBanner" with:

@@ -81,6 +81,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
             <ng-container *ngIf="!showSkeleton"
               ><ng-container *ngIf="item.media?.type === 'video'"
                 ><video
+                  aria-hidden="true"
                   class="cv-grid-img"
                   [attr.src]="item.media?.url"
                   [attr.autoPlay]="true"
@@ -99,7 +100,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
                 ><img
                   class="cv-grid-img"
                   [attr.src]="item.media?.url"
-                  [attr.alt]="item.title"
+                  [attr.alt]="item.title || ''"
                   [ngStyle]="{
           objectFit: 'cover',
           width: '100%',

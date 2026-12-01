@@ -69,7 +69,7 @@ export default function MediaGrid(props: MediaGridProps) {
           {props.primaryMedia && (
             <a href={props.primaryMedia.mapLinks?.[0]?.url || undefined} class="cv-media-primary" aria-label={props.primaryMedia.mapLinks?.[0]?.url ? (props.primaryMedia.altText || props.primaryMedia.title || "Media content") : undefined}>
               <Show when={props.primaryMedia.media?.type === 'video'}>
-                <video src={props.primaryMedia.media?.url} autoPlay loop muted playsInline class="cv-media-asset" />
+                <video src={props.primaryMedia.media?.url} autoPlay loop muted playsInline aria-hidden="true" class="cv-media-asset" />
               </Show>
               <Show when={props.primaryMedia.media?.type !== 'video'}>
                 <img src={props.primaryMedia.media?.url} alt={props.primaryMedia.altText || props.primaryMedia.title || ''} class="cv-media-asset" />
@@ -82,7 +82,7 @@ export default function MediaGrid(props: MediaGridProps) {
               {props.secondaryMedia.map((item) => (
                 <a href={item.mapLinks?.[0]?.url || undefined} class="cv-media-secondary-item" key={item.id} aria-label={item.mapLinks?.[0]?.url ? (item.altText || item.title || "Media content") : undefined}>
                   <Show when={item.media?.type === 'video'}>
-                    <video src={item.media?.url} autoPlay loop muted playsInline class="cv-media-asset" />
+                    <video src={item.media?.url} autoPlay loop muted playsInline aria-hidden="true" class="cv-media-asset" />
                   </Show>
                   <Show when={item.media?.type !== 'video'}>
                     <img src={item.media?.url} alt={item.altText || item.title || ''} class="cv-media-asset" />

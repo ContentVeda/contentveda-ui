@@ -72,7 +72,7 @@ class AnnouncementBar extends HTMLElement {
     });
 
     this._root.innerHTML = `
-      <div data-el="div-announcement-bar-1">
+      <div role="region" aria-label="Announcement" data-el="div-announcement-bar-1">
         <template data-el="show-announcement-bar">
           <a class="cv-announcement-link" data-el="a-announcement-bar-1">
             <template data-el="div-announcement-bar-2">

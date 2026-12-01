@@ -152,7 +152,11 @@ class GridBanner extends HTMLElement {
             <div data-el="div-grid-banner-2">
               <template data-el="show-grid-banner">
                 <template data-el="show-grid-banner-2">
-                  <video class="cv-grid-img" data-el="video-grid-banner-1"></video>
+                  <video
+                    aria-hidden="true"
+                    class="cv-grid-img"
+                    data-el="video-grid-banner-1"
+                  ></video>
                 </template>
                 <template data-el="show-grid-banner-3">
                   <img class="cv-grid-img" data-el="img-grid-banner-1" />
@@ -331,7 +335,7 @@ class GridBanner extends HTMLElement {
       .forEach((el) => {
         const item = this.getScope(el, "item");
         el.setAttribute("src", item.media?.url);
-        el.setAttribute("alt", item.title);
+        el.setAttribute("alt", item.title || "");
         __cvAssignStyle(el.style, {
           objectFit: "cover",
           width: "100%",

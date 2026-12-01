@@ -2381,7 +2381,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
       }}
     >
       {/* Redesigned 2-Row Modern Toolbar */}
-      <div class={`editor-toolbar select-none sticky top-0 z-10 w-full ${state.isReadOnly() ? 'opacity-60 pointer-events-none' : ''}`}>
+      <div class={`editor-toolbar select-none sticky top-0 z-10 w-full ${state.isReadOnly() ? 'opacity-60 pointer-events-none' : ''}`} role="toolbar" aria-label="Formatting options">
         
         {/* ROW 1: History, Block Format, Typography, Inline Formatting, Colors, Alignments */}
         <div class="cv-toolbar-row cv-toolbar-row-1">
@@ -2393,8 +2393,9 @@ export default function RichTextEditor(props: RichTextEditorProps) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => state.format('undo')}
               title="Undo"
+              aria-label="Undo"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
             </button>
             <button
               type="button"
@@ -2402,8 +2403,9 @@ export default function RichTextEditor(props: RichTextEditorProps) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => state.format('redo')}
               title="Redo"
+              aria-label="Redo"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
             </button>
           </div>
 
@@ -2412,7 +2414,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
           {/* Block / Heading Selector: ≡ Heading ⌵ */}
           <Show when={state.showToolbarOption('headings')}>
             <div class="cv-toolbar-select-wrapper">
-              <span class="cv-toolbar-select-icon">
+              <span class="cv-toolbar-select-icon" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="6" x2="3" y2="6"/><line x1="15" y1="12" x2="3" y2="12"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
               </span>
               <select
@@ -2421,6 +2423,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
                 onMouseDown={() => state.saveSelection()}
                 onChange={(e: any) => state.formatHeading(e.target.value)}
                 title="Paragraph Style"
+                aria-label="Paragraph Style"
               >
                 <option value="P">Paragraph</option>
                 <option value="H1">Heading 1</option>
@@ -2428,7 +2431,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
                 <option value="H3">Heading 3</option>
                 <option value="H4">Heading 4</option>
               </select>
-              <span class="cv-toolbar-select-chevron">
+              <span class="cv-toolbar-select-chevron" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
               </span>
             </div>
@@ -2445,6 +2448,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
                 state.changeFontFamily(e.target.value);
               }}
               title="Font Family"
+              aria-label="Font Family"
             >
               <option value="Inter">Inter</option>
               <option value="Roboto">Roboto</option>
@@ -2453,7 +2457,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
               <option value="Georgia">Georgia</option>
               <option value="system-ui">System Sans</option>
             </select>
-            <span class="cv-toolbar-select-chevron">
+            <span class="cv-toolbar-select-chevron" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </span>
           </div>
@@ -2469,6 +2473,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
                 state.changeFontSize(e.target.value);
               }}
               title="Font Size"
+              aria-label="Font Size"
             >
               <option value="12px">12px</option>
               <option value="14px">14px</option>
@@ -2884,12 +2889,14 @@ export default function RichTextEditor(props: RichTextEditorProps) {
                   state.applyClassFromInput(e);
                 }}
                 title="Apply Class"
+                aria-label="Apply Class"
                 style={{
                   border: 'none',
-                  background: 'var(--cv-color-primary, #0284c7)',
-                  color: '#fff',
+                  background: 'var(--cv-color-primary-fill, #245066)',
+                  color: 'var(--cv-color-on-primary, #fff)',
                   borderRadius: '4px',
-                  padding: '1px 6px',
+                  padding: '2px 8px',
+                  minHeight: '24px',
                   fontSize: '11px',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -2978,6 +2985,10 @@ export default function RichTextEditor(props: RichTextEditorProps) {
         <div
           ref={editorRef}
           contentEditable={state.isReadOnly() ? "false" : "true"}
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Rich text editor"
+          aria-readonly={state.isReadOnly() ? "true" : "false"}
           class={`wysiwyg-content outline-none prose prose-invert max-w-none ${state.isReadOnly() ? 'cv-readonly' : ''}`}
           onInput={() => state.handleInput()}
           onFocus={() => state.handleFocus()}
@@ -3110,13 +3121,13 @@ export default function RichTextEditor(props: RichTextEditorProps) {
           >
             
             <Show when={state.showAiModal}>
-              <div class="cv-ai-modal shadow-2xl">
+              <div class="cv-ai-modal shadow-2xl" role="dialog" aria-modal="true" aria-label="ContentVeda AI Assistant">
                 <div class="cv-ai-modal-header">
-                  <div class="flex items-center gap-2 text-white font-bold text-base">
-                    <svg class="text-purple-400" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <div class="flex items-center gap-2 font-bold text-base" style={{ color: 'var(--cv-color-text-main, #0f172a)' }}>
+                    <svg aria-hidden="true" focusable="false" class="text-purple-400" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
                     ContentVeda AI Assistant
                   </div>
-                  <button type="button" class="text-slate-400 hover:text-white text-lg font-bold" onClick={() => state.closeAiModal()}>×</button>
+                  <button type="button" aria-label="Close AI Assistant" style={{ minWidth: '28px', minHeight: '28px', background: 'transparent', border: 'none', color: 'var(--cv-color-text-secondary, #475569)', fontSize: '18px', fontWeight: 'bold', cursor: 'pointer' }} onClick={() => state.closeAiModal()}>×</button>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
                   <button type="button" class="cv-ai-pill-btn" onClick={() => state.applyAiAction('improve')}>
@@ -3139,8 +3150,8 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showImageModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '400px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Insert Image" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '400px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style={{ color: 'var(--cv-color-primary, #7fc4de)' }}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                   Insert Image
                 </h3>
@@ -3178,8 +3189,8 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showVideoModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '400px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Insert Video" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '400px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style={{ color: 'var(--cv-color-info, #0ea5e9)' }}><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/></svg>
                   Insert Video
                 </h3>
@@ -3205,15 +3216,15 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showButtonModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: 'var(--cv-color-primary, #7fc4de)' }} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Insert Button" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
+                  <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: 'var(--cv-color-primary, #7fc4de)' }} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                   Insert Button
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--cv-color-text-muted, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Button Style</label>
-                    <select style={{ background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '8px', padding: '12px 16px', width: '100%', fontSize: '14px', color: 'var(--cv-color-text-main, #fff)', outline: 'none' }} value={state.btnStyle} onChange={(e) => state.btnStyle = e.target.value}>
+                    <select aria-label="Button Style" style={{ background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '8px', padding: '12px 16px', width: '100%', fontSize: '14px', color: 'var(--cv-color-text-main, #fff)', outline: 'none' }} value={state.btnStyle} onChange={(e) => state.btnStyle = e.target.value}>
                       <option value="primary" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>Primary (Gradient)</option>
                       <option value="secondary" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>Secondary (Dark)</option>
                       <option value="outline" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>Outline (Violet)</option>
@@ -3252,8 +3263,8 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showTableModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '340px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Insert Table Grid" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '340px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style={{ color: 'var(--cv-color-link, #7fc4de)' }}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
                   Insert Table Grid
                 </h3>
@@ -3297,8 +3308,8 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showLinkModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Insert Hyperlink" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style={{ color: 'var(--cv-color-link, #7fc4de)' }}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                   Insert Hyperlink
                 </h3>
@@ -3322,14 +3333,14 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showWidgetModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: 'var(--cv-color-secondary, #5eb3d6)' }} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Insert Component" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
+                  <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: 'var(--cv-color-secondary, #5eb3d6)' }} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                   Insert Component
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
                   <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--cv-color-text-muted, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Select ContentVeda Widget</label>
-                  <select style={{ background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '8px', padding: '12px 16px', width: '100%', fontSize: '14px', color: 'var(--cv-color-text-main, #fff)', outline: 'none', boxSizing: 'border-box' }} value={state.selectedWidget} onChange={(e) => state.selectedWidget = e.target.value}>
+                  <select aria-label="Select ContentVeda Widget" style={{ background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '8px', padding: '12px 16px', width: '100%', fontSize: '14px', color: 'var(--cv-color-text-main, #fff)', outline: 'none', boxSizing: 'border-box' }} value={state.selectedWidget} onChange={(e) => state.selectedWidget = e.target.value}>
                     <option value="banner" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>Banner Component</option>
                     <option value="grid-banner" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>Grid Banner Component</option>
                     <option value="media-grid" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>Media Grid Component</option>
@@ -3344,15 +3355,15 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showSocialModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: 'var(--cv-color-info, #0ea5e9)' }} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Embed Social Post" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
+                  <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: 'var(--cv-color-info, #0ea5e9)' }} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
                   Embed Social Post
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--cv-color-text-muted, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Platform</label>
-                    <select style={{ background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '8px', padding: '12px 16px', width: '100%', fontSize: '14px', color: 'var(--cv-color-text-main, #fff)', outline: 'none', boxSizing: 'border-box' }} value={state.socialPlatform} onChange={(e) => state.socialPlatform = e.target.value}>
+                    <select aria-label="Social Platform" style={{ background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '8px', padding: '12px 16px', width: '100%', fontSize: '14px', color: 'var(--cv-color-text-main, #fff)', outline: 'none', boxSizing: 'border-box' }} value={state.socialPlatform} onChange={(e) => state.socialPlatform = e.target.value}>
                       <option value="youtube" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>YouTube</option>
                       <option value="vimeo" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>Vimeo</option>
                       <option value="x" style={{ background: 'var(--cv-color-surface-raised, #1e293b)' }}>X (Twitter)</option>
@@ -3382,8 +3393,8 @@ export default function RichTextEditor(props: RichTextEditorProps) {
             </Show>
 
             <Show when={state.showFormulaModal}>
-              <div class="shadow-2xl" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
-                <h3 class="flex items-center text-white" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px' }}>
+              <div class="shadow-2xl" role="dialog" aria-modal="true" aria-label="Insert Math Formula" style={{ background: 'var(--cv-color-surface-raised, #1e293b)', border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))', borderRadius: '16px', padding: '24px', width: '380px' }}>
+                <h3 class="flex items-center" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', gap: '8px', color: 'var(--cv-color-text-main, #0f172a)' }}>
                   <span class="font-serif italic font-bold text-base" style={{ color: 'var(--cv-color-primary, #7fc4de)' }}>Fx</span>
                   Insert Math Formula
                 </h3>
@@ -3419,6 +3430,7 @@ export default function RichTextEditor(props: RichTextEditorProps) {
         }}
       >
         <textarea
+          aria-label="HTML source code"
           class="w-full flex-1 bg-transparent cv-rte-ok font-mono text-[14px] leading-loose outline-none"
           value={state.internalContent}
           onInput={(e) => state.handleSourceInput(e)}

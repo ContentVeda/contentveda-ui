@@ -35,7 +35,7 @@
       },
       {
         "type": "info",
-        "text": "<strong>Background effects:</strong> Set <code>config.backgroundEffect</code> to <code>'particles'</code>, <code>'waves'</code>, <code>'rain'</code>, <code>'thunderstorm'</code>, <code>'sunrise'</code>, <code>'sunset'</code>, <code>'fog'</code>, <code>'autumn'</code>, <code>'festival'</code>, <code>'santa'</code>, or <code>'sea'</code> to render an animated canvas layer behind the banner's media/overlay. This is powered by a standalone plugin engine at <code>src/utils/backgroundEffects.ts</code> (also used by SlidingBanner) — it's a plain registry of canvas renderers, so new effects can be added there once and become available to every component that uses it, without any per-component changes."
+        "text": "<strong>Background effects:</strong> Set <code>config.backgroundEffect</code> to <code>'particles'</code>, <code>'waves'</code>, <code>'rain'</code>, <code>'thunderstorm'</code>, <code>'sunrise'</code>, <code>'sunset'</code>, <code>'fog'</code>, <code>'autumn'</code>, <code>'festival'</code>, <code>'santa'</code>, <code>'sea'</code>, or object-highlighting glow modes <code>'highlight'</code> (rainbow), <code>'highlight-white'</code>, <code>'highlight-blue'</code>, and <code>'highlight-warm'</code> (auto-identifies the primary foreground object and illuminates its outer edge) to render an animated canvas layer on the banner. Powered by the standalone plugin engine at <code>src/utils/backgroundEffects.ts</code> (also used by SlidingBanner and TimerWidget)."
       },
       {
         "type": "info",
@@ -153,7 +153,7 @@
         "prop": "config.backgroundEffect",
         "type": "string",
         "default": "\"none\"",
-        "desc": "Canvas background effect: \"none\", \"particles\", \"waves\", \"rain\", \"thunderstorm\", \"sunrise\", \"sunset\", \"fog\", \"autumn\", \"festival\", \"santa\", or \"sea\"."
+        "desc": "Canvas background effect: \"none\", \"particles\", \"waves\", \"rain\", \"thunderstorm\", \"sunrise\", \"sunset\", \"fog\", \"autumn\", \"festival\", \"santa\", \"sea\", or object highlight glow variants \"highlight\" (rainbow), \"highlight-white\", \"highlight-blue\", \"highlight-warm\"."
       },
       {
         "prop": "config.backgroundEffectPlugin",
@@ -370,7 +370,7 @@
     "slug": "sliding-banner",
     "icon": "▶",
     "cardGradient": "linear-gradient(135deg,#0f0c29,#302b63)",
-    "cardDesc": "Full-featured slider with 14 transition effects, 11 canvas background effects, autoplay, arrows & dots.",
+    "cardDesc": "Full-featured slider with 14 transition effects, 12 canvas background effects (including object highlight), autoplay, arrows & dots.",
     "previewLabel": "SlidingBanner — fade effect · autoplay",
     "previewCss": "#slider-demo{position:relative;width:100%;height:280px;overflow:hidden;border-radius:10px;background:#000;font-family:'Inter',sans-serif}.demo-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;opacity:0;transition:opacity .8s ease;pointer-events:none}.demo-slide.active{opacity:1;pointer-events:auto}.demo-slide h3{font-size:1.75rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.8);margin-bottom:.5rem}.demo-slide p{font-size:.95rem;text-shadow:0 1px 4px rgba(0,0,0,.8);opacity:.9}.ds1{background:url('../assets/images/summer_sale.png') center/cover}.ds2{background:url('../assets/images/new_arrivals.png') center/cover}.ds3{background:url('../assets/images/accessories.png') center/cover}.demo-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);border:none;border-radius:50%;width:38px;height:38px;color:#fff;font-size:1rem;cursor:pointer;z-index:10;transition:background .2s;display:flex;align-items:center;justify-content:center}.demo-arrow:hover{background:rgba(255,255,255,.3)}.demo-arrow.prev{left:14px}.demo-arrow.next{right:14px}.demo-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}.demo-dot{width:9px;height:9px;border-radius:50%;border:2px solid #fff;background:transparent;cursor:pointer;transition:all .3s;padding:0}.demo-dot.active{background:#fff;transform:scale(1.3)}",
     "previewHtml": "<div id=\"slider-demo\"><div class=\"demo-slide ds1 active\"><h3>Summer Sale</h3><p>Up to 50% off everything</p></div><div class=\"demo-slide ds2\"><h3>New Arrivals</h3><p>Shop the latest collection</p></div><div class=\"demo-slide ds3\"><h3>Free Shipping</h3><p>On all orders over $75</p></div><button class=\"demo-arrow prev\">‹</button><button class=\"demo-arrow next\">›</button><div class=\"demo-dots\"><button class=\"demo-dot active\"></button><button class=\"demo-dot\"></button><button class=\"demo-dot\"></button></div></div>",
@@ -430,7 +430,7 @@
         "prop": "config.backgroundEffect",
         "type": "string",
         "default": "\"none\"",
-        "desc": "Canvas background effect: \"none\", \"particles\", \"waves\", \"rain\", \"thunderstorm\", \"sunrise\", \"sunset\", \"fog\", \"autumn\", \"festival\", \"santa\", or \"sea\"."
+        "desc": "Canvas background effect: \"none\", \"particles\", \"waves\", \"rain\", \"thunderstorm\", \"sunrise\", \"sunset\", \"fog\", \"autumn\", \"festival\", \"santa\", \"sea\", or object highlight glow variants \"highlight\" (rainbow), \"highlight-white\", \"highlight-blue\", \"highlight-warm\"."
       },
       {
         "prop": "config.backgroundEffectPlugin",

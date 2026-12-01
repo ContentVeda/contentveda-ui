@@ -1,0 +1,234 @@
+{
+  "standard": "WCAG 2.2 Level AA",
+  "version": "0.3.1",
+  "generatedAt": "2026-12-01T20:10:08.230Z",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "summary": {
+    "totalComponents": 10,
+    "passedComponents": 10,
+    "totalViolations": 0,
+    "totalRulesPassed": 228,
+    "themesTested": [
+      "light",
+      "dark"
+    ]
+  },
+  "components": [
+    {
+      "slug": "banner",
+      "name": "Banner",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 9,
+        "violations": 0,
+        "targetsChecked": 4,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 9,
+        "violations": 0,
+        "targetsChecked": 4,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "announcement-bar",
+      "name": "Announcement Bar",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 12,
+        "violations": 0,
+        "targetsChecked": 1,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 12,
+        "violations": 0,
+        "targetsChecked": 1,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "grid-banner",
+      "name": "Grid Banner",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 6,
+        "violations": 0,
+        "targetsChecked": 3,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 6,
+        "violations": 0,
+        "targetsChecked": 3,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "media-grid",
+      "name": "Media Grid",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 9,
+        "violations": 0,
+        "targetsChecked": 3,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 9,
+        "violations": 0,
+        "targetsChecked": 3,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "row-scrollable",
+      "name": "Row Scrollable",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 17,
+        "violations": 0,
+        "targetsChecked": 6,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 17,
+        "violations": 0,
+        "targetsChecked": 6,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "sliding-banner",
+      "name": "Sliding Banner",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 13,
+        "violations": 0,
+        "targetsChecked": 9,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 13,
+        "violations": 0,
+        "targetsChecked": 9,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "alternating-slider",
+      "name": "Alternating Slider",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 13,
+        "violations": 0,
+        "targetsChecked": 6,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 13,
+        "violations": 0,
+        "targetsChecked": 6,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "timer-widget",
+      "name": "Timer Widget",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 11,
+        "violations": 0,
+        "targetsChecked": 0,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 11,
+        "violations": 0,
+        "targetsChecked": 0,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "wysiwyg-renderer",
+      "name": "WYSIWYG Renderer",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 4,
+        "violations": 0,
+        "targetsChecked": 0,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 4,
+        "violations": 0,
+        "targetsChecked": 0,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "slug": "rich-text-editor",
+      "name": "Rich Text Editor",
+      "light": {
+        "theme": "light",
+        "rulesPassed": 20,
+        "violations": 0,
+        "targetsChecked": 29,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "dark": {
+        "theme": "dark",
+        "rulesPassed": 20,
+        "violations": 0,
+        "targetsChecked": 29,
+        "undersizedTargets": [],
+        "status": "pass"
+      },
+      "status": "pass"
+    }
+  ]
+}

@@ -268,6 +268,7 @@ function Banner(props: BannerProps) {
           props.className || ""
         }`}
         ref={rootRef!}
+        aria-busy={showSkeleton() ? "true" : "false"}
         style={{
           "background-image":
             shouldMount() &&
@@ -285,6 +286,7 @@ function Banner(props: BannerProps) {
       >
         <Show when={shouldMount() && !props.isLoading && hasVideo()}>
           <video
+            aria-hidden="true"
             src={videoUrl()}
             autoPlay={true}
             loop={true}

@@ -153,6 +153,7 @@
                 height: "100%",
                 objectPosition: config?.bgPosition || "center",
               })}
+              aria-hidden="true"
               class="cv-grid-img"
               src={item.media?.url}
               autoPlay={true}
@@ -172,7 +173,7 @@
               })}
               class="cv-grid-img"
               src={item.media?.url}
-              alt={item.title}
+              alt={item.title || ""}
             />
           {/if}
         {/if}

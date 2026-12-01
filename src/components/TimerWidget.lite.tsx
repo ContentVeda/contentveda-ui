@@ -171,7 +171,7 @@ export default function TimerWidget(props: TimerWidgetProps) {
           </div>
         </Show>
         <Show when={!!state.isExpired && !!props.expiredText}>
-          <p class="cv-timer-expired">{props.expiredText}</p>
+          <p class="cv-timer-expired" role="status" aria-live="polite">{props.expiredText}</p>
         </Show>
       </div>
     </div>

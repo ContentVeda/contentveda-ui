@@ -50,6 +50,10 @@
           transform: translateY(-4px);
           box-shadow: var(--cv-shadow-md);
         }
+        .cv-grid-item:focus-visible {
+          outline: 3px solid var(--cv-color-focus, #245066);
+          outline-offset: 2px;
+        }
         .cv-grid-img-wrap {
           aspect-ratio: 16/9;
           overflow: hidden;
@@ -93,6 +97,16 @@
             font-size: 0.8125rem;
             line-height: 1.35;
             min-height: calc(1.35em + var(--cv-spacing-xs, 0.5rem) * 2);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .cv-grid-item,
+          .cv-grid-img {
+            transition: none;
+          }
+          .cv-grid-item:hover,
+          .cv-grid-item:hover .cv-grid-img {
+            transform: none;
           }
         }
 
