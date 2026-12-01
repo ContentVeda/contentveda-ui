@@ -95,6 +95,7 @@ function MediaGrid(props: MediaGridProps) {
                 <Show when={props.primaryMedia.media?.type === "video"}>
                   <video
                     class="cv-media-asset"
+                    aria-hidden="true"
                     src={props.primaryMedia.media?.url}
                     autoPlay={true}
                     loop={true}
@@ -135,6 +136,7 @@ function MediaGrid(props: MediaGridProps) {
                         <Show when={item.media?.type === "video"}>
                           <video
                             class="cv-media-asset"
+                            aria-hidden="true"
                             src={item.media?.url}
                             autoPlay={true}
                             loop={true}

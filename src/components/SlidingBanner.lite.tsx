@@ -63,6 +63,7 @@ export default function SlidingBanner(props: SlidingBannerProps) {
     previousIndex: 0,
     direction: 'next' as 'next' | 'prev',
     isVisible: false,
+    isPaused: false,
     // True for exactly one render when a next()/prev() call wraps around the
     // end of the list. The default `slide` effect just does
     // translateX(-index*100%) with no infinite-loop clone, so a wraparound
@@ -124,7 +125,10 @@ export default function SlidingBanner(props: SlidingBannerProps) {
       }
     },
     startAutoPlay() {
-      if (state.animContext.intervalId) return;
+      if (state.animContext.intervalId || state.isPaused) return;
+      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
       if (props.config?.autoStart !== false && props.items?.length > 1) {
         state.animContext.intervalId = setInterval(() => {
           state.latestNext.fn();
@@ -135,6 +139,24 @@ export default function SlidingBanner(props: SlidingBannerProps) {
       if (state.animContext.intervalId) {
         clearInterval(state.animContext.intervalId);
         state.animContext.intervalId = null;
+      }
+    },
+    togglePause() {
+      if (state.isPaused) {
+        state.isPaused = false;
+        state.startAutoPlay();
+      } else {
+        state.isPaused = true;
+        state.stopAutoPlay();
+      }
+    },
+    handleKeyDown(e: any) {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        state.prev();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        state.next();
       }
     },
     setupDimensions() {
@@ -222,7 +244,13 @@ export default function SlidingBanner(props: SlidingBannerProps) {
       class={`cv-sliding-banner ${state.showSkeleton ? 'cv-image-shimmer' : ''} ${props.className || ''} effect-${state.animationClass} bg-effect-${state.backgroundClass} quality-${state.qualityClass} ${props.config?.showDots ? 'has-dots' : ''}`}
       onMouseEnter={() => state.stopAutoPlay()}
       onMouseLeave={() => state.startAutoPlay()}
+      onFocus={() => state.stopAutoPlay()}
+      onBlur={() => state.startAutoPlay()}
+      onKeyDown={(e) => state.handleKeyDown(e)}
       role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured slides"
+      aria-busy={state.showSkeleton ? 'true' : 'false'}
       style={{
         height: props.config?.height || '',
         minHeight: props.config?.height === 'auto' ? 'auto' : (props.config?.minHeight || '')
@@ -232,6 +260,7 @@ export default function SlidingBanner(props: SlidingBannerProps) {
         <canvas
           ref={canvasRef}
           class="cv-sliding-banner-canvas"
+          aria-hidden="true"
         ></canvas>
       )}
       
@@ -258,6 +287,8 @@ export default function SlidingBanner(props: SlidingBannerProps) {
           <div 
             class={`cv-sliding-slide ${index === state.currentIndex ? 'active' : ''} ${index === state.previousIndex && index !== state.currentIndex ? 'previous' : ''}`} 
             key={item.id || index}
+            role="group"
+            aria-roledescription="slide"
           >
             <Show when={state.shouldMount && item.media?.type === 'video'}>
               <video 
@@ -266,6 +297,7 @@ export default function SlidingBanner(props: SlidingBannerProps) {
                 loop 
                 muted 
                 playsInline 
+                aria-hidden="true"
                 class={`cv-sliding-bg-video ${state.showSkeleton ? 'cv-image-shimmer' : ''}`}
                 style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
               />
@@ -315,10 +347,10 @@ export default function SlidingBanner(props: SlidingBannerProps) {
                 <div class="cv-skeleton-button cv-image-shimmer" style={{ width: '130px', height: '40px' }} />
               </Show>
               <Show when={!state.showSkeleton}>
-                <h2 class="cv-sliding-title">{item.title}</h2>
+                {item.title && <h2 class="cv-sliding-title">{item.title}</h2>}
                 {item.subtitle && <p class="cv-sliding-subtitle">{item.subtitle}</p>}
                 {item.ctaText && (
-                  <a href={item.mapLinks?.[0]?.url || undefined} class="cv-sliding-cta">
+                  <a href={item.mapLinks?.[0]?.url || undefined} class="cv-sliding-cta" tabIndex={index === state.currentIndex ? 0 : -1}>
                     {item.ctaText}
                   </a>
                 )}
@@ -328,14 +360,31 @@ export default function SlidingBanner(props: SlidingBannerProps) {
         ))}
       </div>
 
+      {(props.config?.autoStart !== false && props.items && props.items.length > 1) && (
+        <button
+          type="button"
+          class="cv-sliding-pause"
+          aria-label={state.isPaused ? 'Resume slideshow' : 'Pause slideshow'}
+          aria-pressed={state.isPaused ? 'true' : 'false'}
+          onClick={() => state.togglePause()}
+        >
+          <Show when={state.isPaused}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="6,4 20,12 6,20" /></svg>
+          </Show>
+          <Show when={!state.isPaused}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
+          </Show>
+        </button>
+      )}
+
       {((props.config?.showArrows || props.config?.showNextPrev) && 
         (!props.config?.hideArrowsIfNoScroll || (props.items && props.items.length > 1))) && (
         <>
-          <button type="button" class="cv-sliding-arrow prev" aria-label="Previous" onClick={() => state.prev()}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+          <button type="button" class="cv-sliding-arrow prev" aria-label="Previous slide" onClick={() => state.prev()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <button type="button" class="cv-sliding-arrow next" aria-label="Next" onClick={() => state.next()}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+          <button type="button" class="cv-sliding-arrow next" aria-label="Next slide" onClick={() => state.next()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
           </button>
         </>
       )}

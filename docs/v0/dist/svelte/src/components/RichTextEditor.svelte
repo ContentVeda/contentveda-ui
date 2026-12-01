@@ -2631,6 +2631,8 @@
   } ${mode === "source" ? "cv-source-mode" : ""} ${className || ""}`}
 >
   <div
+    role="toolbar"
+    aria-label="Formatting options"
     class={`editor-toolbar select-none sticky top-0 z-10 w-full ${
       isReadOnly() ? "opacity-60 pointer-events-none" : ""
     }`}
@@ -2641,6 +2643,7 @@
           type="button"
           class="cv-toolbar-btn"
           title="Undo"
+          aria-label="Undo"
           on:mousedown={(e) => {
             e.preventDefault();
           }}
@@ -2648,6 +2651,8 @@
             format("undo");
           }}
           ><svg
+            aria-hidden="true"
+            focusable="false"
             xmlns="http://www.w3.org/2000/svg"
             width="15"
             height="15"
@@ -2665,6 +2670,7 @@
           type="button"
           class="cv-toolbar-btn"
           title="Redo"
+          aria-label="Redo"
           on:mousedown={(e) => {
             e.preventDefault();
           }}
@@ -2672,6 +2678,8 @@
             format("redo");
           }}
           ><svg
+            aria-hidden="true"
+            focusable="false"
             xmlns="http://www.w3.org/2000/svg"
             width="15"
             height="15"
@@ -2690,7 +2698,7 @@
       <div class="cv-toolbar-divider" />
       {#if showToolbarOption("headings")}
         <div class="cv-toolbar-select-wrapper">
-          <span class="cv-toolbar-select-icon"
+          <span class="cv-toolbar-select-icon" aria-hidden="true"
             ><svg
               xmlns="http://www.w3.org/2000/svg"
               width="14"
@@ -2711,6 +2719,7 @@
           ><select
             class="cv-toolbar-select"
             title="Paragraph Style"
+            aria-label="Paragraph Style"
             value={headingFormat}
             on:mousedown={(event) => {
               saveSelection();
@@ -2723,7 +2732,7 @@
             ><option value="H2">Heading 2</option><option value="H3"
               >Heading 3</option
             ><option value="H4">Heading 4</option></select
-          ><span class="cv-toolbar-select-chevron"
+          ><span class="cv-toolbar-select-chevron" aria-hidden="true"
             ><svg
               xmlns="http://www.w3.org/2000/svg"
               width="12"
@@ -2742,6 +2751,7 @@
         <select
           class="cv-toolbar-select no-icon"
           title="Font Family"
+          aria-label="Font Family"
           value={fontFamily}
           on:mousedown={(event) => {
             saveSelection();
@@ -2757,7 +2767,7 @@
           ><option value="Georgia">Georgia</option><option value="system-ui"
             >System Sans</option
           ></select
-        ><span class="cv-toolbar-select-chevron"
+        ><span class="cv-toolbar-select-chevron" aria-hidden="true"
           ><svg
             xmlns="http://www.w3.org/2000/svg"
             width="10"
@@ -2775,6 +2785,7 @@
         <select
           class="cv-toolbar-select no-icon"
           title="Font Size"
+          aria-label="Font Size"
           value={fontSize}
           on:mousedown={(event) => {
             saveSelection();
@@ -3818,10 +3829,11 @@
           /><button
             style={stringifyStyles({
               border: "none",
-              background: "var(--cv-color-primary, #0284c7)",
-              color: "#fff",
+              background: "var(--cv-color-primary-fill, #245066)",
+              color: "var(--cv-color-on-primary, #fff)",
               borderRadius: "4px",
-              padding: "1px 6px",
+              padding: "2px 8px",
+              minHeight: "24px",
               fontSize: "11px",
               cursor: "pointer",
               fontWeight: 600,
@@ -3830,6 +3842,7 @@
             type="button"
             class="cv-class-apply-btn"
             title="Apply Class"
+            aria-label="Apply Class"
             on:mousedown={(e) => {
               e.preventDefault();
               applyClassFromInput(e);
@@ -3957,8 +3970,12 @@
         lineHeight: "1.7",
         fontSize: "15px",
       })}
+      role="textbox"
+      aria-multiline="true"
+      aria-label="Rich text editor"
       bind:this={editorRef}
       contentEditable={isReadOnly() ? "false" : "true"}
+      aria-readonly={isReadOnly() ? "true" : "false"}
       class={`wysiwyg-content outline-none prose prose-invert max-w-none ${
         isReadOnly() ? "cv-readonly" : ""
       }`}
@@ -4195,12 +4212,22 @@
         }}
       >
         {#if showAiModal}
-          <div class="cv-ai-modal shadow-2xl">
+          <div
+            class="cv-ai-modal shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="ContentVeda AI Assistant"
+          >
             <div class="cv-ai-modal-header">
               <div
-                class="flex items-center gap-2 text-white font-bold text-base"
+                style={stringifyStyles({
+                  color: "var(--cv-color-text-main, #0f172a)",
+                })}
+                class="flex items-center gap-2 font-bold text-base"
               >
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   class="text-purple-400"
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -4214,8 +4241,18 @@
                 ContentVeda AI Assistant
               </div>
               <button
+                style={stringifyStyles({
+                  minWidth: "28px",
+                  minHeight: "28px",
+                  background: "transparent",
+                  border: "none",
+                  color: "var(--cv-color-text-secondary, #475569)",
+                  fontSize: "18px",
+                  fontWeight: "bold",
+                  cursor: "pointer",
+                })}
                 type="button"
-                class="text-slate-400 hover:text-white text-lg font-bold"
+                aria-label="Close AI Assistant"
                 on:click={(event) => {
                   closeAiModal();
                 }}>×</button
@@ -4298,6 +4335,9 @@
               width: "400px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Insert Image"
           >
             <h3
               style={stringifyStyles({
@@ -4305,8 +4345,9 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <svg
                 style={stringifyStyles({
@@ -4485,6 +4526,9 @@
               width: "400px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Insert Video"
           >
             <h3
               style={stringifyStyles({
@@ -4492,8 +4536,9 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <svg
                 style={stringifyStyles({
@@ -4630,6 +4675,9 @@
               width: "380px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Insert Button"
           >
             <h3
               style={stringifyStyles({
@@ -4637,13 +4685,16 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <svg
                 style={stringifyStyles({
                   color: "var(--cv-color-primary, #7fc4de)",
                 })}
+                aria-hidden="true"
+                focusable="false"
                 xmlns="http://www.w3.org/2000/svg"
                 width="18"
                 height="18"
@@ -4698,6 +4749,7 @@
                     color: "var(--cv-color-text-main, #fff)",
                     outline: "none",
                   })}
+                  aria-label="Button Style"
                   bind:value={btnStyle}
                   ><option
                     style={stringifyStyles({
@@ -4860,6 +4912,9 @@
               width: "340px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Insert Table Grid"
           >
             <h3
               style={stringifyStyles({
@@ -4867,8 +4922,9 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <svg
                 style={stringifyStyles({
@@ -5084,6 +5140,9 @@
               width: "380px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Insert Hyperlink"
           >
             <h3
               style={stringifyStyles({
@@ -5091,8 +5150,9 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <svg
                 style={stringifyStyles({
@@ -5212,6 +5272,9 @@
               width: "380px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Insert Component"
           >
             <h3
               style={stringifyStyles({
@@ -5219,13 +5282,16 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <svg
                 style={stringifyStyles({
                   color: "var(--cv-color-secondary, #5eb3d6)",
                 })}
+                aria-hidden="true"
+                focusable="false"
                 xmlns="http://www.w3.org/2000/svg"
                 width="18"
                 height="18"
@@ -5278,6 +5344,7 @@
                   outline: "none",
                   boxSizing: "border-box",
                 })}
+                aria-label="Select ContentVeda Widget"
                 bind:value={selectedWidget}
                 ><option
                   style={stringifyStyles({
@@ -5356,6 +5423,9 @@
               width: "380px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Embed Social Post"
           >
             <h3
               style={stringifyStyles({
@@ -5363,13 +5433,16 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <svg
                 style={stringifyStyles({
                   color: "var(--cv-color-info, #0ea5e9)",
                 })}
+                aria-hidden="true"
+                focusable="false"
                 xmlns="http://www.w3.org/2000/svg"
                 width="18"
                 height="18"
@@ -5422,6 +5495,7 @@
                     outline: "none",
                     boxSizing: "border-box",
                   })}
+                  aria-label="Social Platform"
                   bind:value={socialPlatform}
                   ><option
                     style={stringifyStyles({
@@ -5554,6 +5628,9 @@
               width: "380px",
             })}
             class="shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Insert Math Formula"
           >
             <h3
               style={stringifyStyles({
@@ -5561,8 +5638,9 @@
                 fontWeight: "bold",
                 marginBottom: "20px",
                 gap: "8px",
+                color: "var(--cv-color-text-main, #0f172a)",
               })}
-              class="flex items-center text-white"
+              class="flex items-center"
             >
               <span
                 style={stringifyStyles({
@@ -5682,6 +5760,7 @@
         width: "100%",
         boxSizing: "border-box",
       })}
+      aria-label="HTML source code"
       class="w-full flex-1 bg-transparent cv-rte-ok font-mono text-[14px] leading-loose outline-none"
       value={internalContent}
       on:input={(e) => {

@@ -13,6 +13,8 @@ export interface AnnouncementBarProps {
 function AnnouncementBar(props: AnnouncementBarProps) {
   return (
     <div
+      role="region"
+      aria-label="Announcement"
       className={`cv-announcement-bar ${props.className || ""}`}
       style={{
         // Defaults pair white text with the ContentVeda brand teal, which

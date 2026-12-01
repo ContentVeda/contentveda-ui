@@ -22,7 +22,9 @@
   --cv-color-background: #ffffff;
   --cv-color-surface: #f8fafc;
   --cv-color-text-main: #0f172a;
-  --cv-color-text-muted: #64748b;
+  /* Darkened from #64748b (4.41:1 on #f8fafc surface) to #475569 (7.2:1 on
+     #f8fafc, 7.58:1 on #ffffff) so muted text clears WCAG 2.2 AA everywhere. */
+  --cv-color-text-muted: #475569;
   --cv-color-border: #e2e8f0;
 
   /* ── Surfaces ────────────────────────────────────────────────────────────
@@ -149,7 +151,8 @@
      Both are relative to whatever sits behind them rather than to the theme,
      so a themed value would be the wrong tool — they stay literal. */
   --cv-timer-dark-bg: #0f172a;
-  --cv-timer-gray-bg: #64748b;
+  /* Darkened from #64748b so white text and translucent labels clear WCAG 2.2 AA (>= 4.5:1). */
+  --cv-timer-gray-bg: #475569;
   --cv-timer-neon-bg: #0a0a12;
   --cv-timer-neon-accent: #0ff0f0;
   --cv-timer-neon-border: rgba(6, 240, 240, 0.4);
@@ -243,6 +246,12 @@
 @keyframes cv-shimmer-sweep {
   100% {
     transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-image-shimmer::after {
+    animation: none;
   }
 }
 

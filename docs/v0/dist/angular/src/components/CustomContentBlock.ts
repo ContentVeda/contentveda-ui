@@ -123,6 +123,7 @@ export interface CustomContentBlockProps {
           <ng-container *ngIf="blockIsVideo"
             ><video
               class="cv-custom-hero-media"
+              aria-hidden="true"
               [attr.src]="media?.url"
               [attr.autoPlay]="true"
               [attr.loop]="true"

@@ -38,6 +38,8 @@
     backgroundColor: backgroundColor || "var(--cv-color-primary-fill, #245066)",
     color: textColor || "var(--cv-color-on-primary, #ffffff)",
   })}
+  role="region"
+  aria-label="Announcement"
   class={`cv-announcement-bar ${className || ""}`}
 >
   {#if mapLinks && mapLinks.length > 0}

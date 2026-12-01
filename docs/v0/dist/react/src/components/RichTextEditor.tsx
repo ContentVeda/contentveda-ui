@@ -2757,6 +2757,8 @@ function RichTextEditor(props: RichTextEditorProps) {
       }}
     >
       <div
+        role="toolbar"
+        aria-label="Formatting options"
         className={`editor-toolbar select-none sticky top-0 z-10 w-full ${
           isReadOnly() ? "opacity-60 pointer-events-none" : ""
         }`}
@@ -2767,10 +2769,13 @@ function RichTextEditor(props: RichTextEditorProps) {
               type="button"
               className="cv-toolbar-btn"
               title="Undo"
+              aria-label="Undo"
               onMouseDown={(e) => e.preventDefault()}
               onClick={(event) => format("undo")}
             >
               <svg
+                aria-hidden="true"
+                focusable="false"
                 xmlns="http://www.w3.org/2000/svg"
                 width="15"
                 height="15"
@@ -2789,10 +2794,13 @@ function RichTextEditor(props: RichTextEditorProps) {
               type="button"
               className="cv-toolbar-btn"
               title="Redo"
+              aria-label="Redo"
               onMouseDown={(e) => e.preventDefault()}
               onClick={(event) => format("redo")}
             >
               <svg
+                aria-hidden="true"
+                focusable="false"
                 xmlns="http://www.w3.org/2000/svg"
                 width="15"
                 height="15"
@@ -2811,7 +2819,7 @@ function RichTextEditor(props: RichTextEditorProps) {
           <div className="cv-toolbar-divider" />
           {showToolbarOption("headings") ? (
             <div className="cv-toolbar-select-wrapper">
-              <span className="cv-toolbar-select-icon">
+              <span className="cv-toolbar-select-icon" aria-hidden="true">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="14"
@@ -2831,6 +2839,7 @@ function RichTextEditor(props: RichTextEditorProps) {
               <select
                 className="cv-toolbar-select"
                 title="Paragraph Style"
+                aria-label="Paragraph Style"
                 value={headingFormat}
                 onMouseDown={(event) => saveSelection()}
                 onChange={(e) => formatHeading(e.target.value)}
@@ -2841,7 +2850,7 @@ function RichTextEditor(props: RichTextEditorProps) {
                 <option value="H3">Heading 3</option>
                 <option value="H4">Heading 4</option>
               </select>
-              <span className="cv-toolbar-select-chevron">
+              <span className="cv-toolbar-select-chevron" aria-hidden="true">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="12"
@@ -2862,6 +2871,7 @@ function RichTextEditor(props: RichTextEditorProps) {
             <select
               className="cv-toolbar-select no-icon"
               title="Font Family"
+              aria-label="Font Family"
               value={fontFamily}
               onMouseDown={(event) => saveSelection()}
               onChange={(e) => {
@@ -2876,7 +2886,7 @@ function RichTextEditor(props: RichTextEditorProps) {
               <option value="Georgia">Georgia</option>
               <option value="system-ui">System Sans</option>
             </select>
-            <span className="cv-toolbar-select-chevron">
+            <span className="cv-toolbar-select-chevron" aria-hidden="true">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="10"
@@ -2896,6 +2906,7 @@ function RichTextEditor(props: RichTextEditorProps) {
             <select
               className="cv-toolbar-select no-icon"
               title="Font Size"
+              aria-label="Font Size"
               value={fontSize}
               onMouseDown={(event) => saveSelection()}
               onChange={(e) => {
@@ -3876,16 +3887,18 @@ function RichTextEditor(props: RichTextEditorProps) {
                 type="button"
                 className="cv-class-apply-btn"
                 title="Apply Class"
+                aria-label="Apply Class"
                 onMouseDown={(e) => {
                   e.preventDefault();
                   applyClassFromInput(e);
                 }}
                 style={{
                   border: "none",
-                  background: "var(--cv-color-primary, #0284c7)",
-                  color: "#fff",
+                  background: "var(--cv-color-primary-fill, #245066)",
+                  color: "var(--cv-color-on-primary, #fff)",
                   borderRadius: "4px",
-                  padding: "1px 6px",
+                  padding: "2px 8px",
+                  minHeight: "24px",
                   fontSize: "11px",
                   cursor: "pointer",
                   fontWeight: 600,
@@ -3993,8 +4006,12 @@ function RichTextEditor(props: RichTextEditorProps) {
         }}
       >
         <div
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Rich text editor"
           ref={editorRef}
           contentEditable={isReadOnly() ? "false" : "true"}
+          aria-readonly={isReadOnly() ? "true" : "false"}
           className={`wysiwyg-content outline-none prose prose-invert max-w-none ${
             isReadOnly() ? "cv-readonly" : ""
           }`}
@@ -4204,10 +4221,22 @@ function RichTextEditor(props: RichTextEditorProps) {
             onClick={(e) => handleBackdropClick(e)}
           >
             {showAiModal ? (
-              <div className="cv-ai-modal shadow-2xl">
+              <div
+                className="cv-ai-modal shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="ContentVeda AI Assistant"
+              >
                 <div className="cv-ai-modal-header">
-                  <div className="flex items-center gap-2 text-white font-bold text-base">
+                  <div
+                    className="flex items-center gap-2 font-bold text-base"
+                    style={{
+                      color: "var(--cv-color-text-main, #0f172a)",
+                    }}
+                  >
                     <svg
+                      aria-hidden="true"
+                      focusable="false"
                       className="text-purple-400"
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
@@ -4221,7 +4250,17 @@ function RichTextEditor(props: RichTextEditorProps) {
                   </div>
                   <button
                     type="button"
-                    className="text-slate-400 hover:text-white text-lg font-bold"
+                    aria-label="Close AI Assistant"
+                    style={{
+                      minWidth: "28px",
+                      minHeight: "28px",
+                      background: "transparent",
+                      border: "none",
+                      color: "var(--cv-color-text-secondary, #475569)",
+                      fontSize: "18px",
+                      fontWeight: "bold",
+                      cursor: "pointer",
+                    }}
                     onClick={(event) => closeAiModal()}
                   >
                     ×
@@ -4292,6 +4331,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showImageModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Image"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -4302,12 +4344,13 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <svg
@@ -4478,6 +4521,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showVideoModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Video"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -4488,12 +4534,13 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <svg
@@ -4625,6 +4672,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showButtonModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Button"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -4635,15 +4685,18 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     xmlns="http://www.w3.org/2000/svg"
                     width="18"
                     height="18"
@@ -4690,6 +4743,7 @@ function RichTextEditor(props: RichTextEditorProps) {
                       Button Style
                     </label>
                     <select
+                      aria-label="Button Style"
                       style={{
                         background:
                           "var(--cv-color-surface-sunken, rgba(0,0,0,0.3))",
@@ -4871,6 +4925,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showTableModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Table Grid"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -4881,12 +4938,13 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <svg
@@ -5096,6 +5154,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showLinkModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Hyperlink"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -5106,12 +5167,13 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <svg
@@ -5227,6 +5289,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showWidgetModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Component"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -5237,15 +5302,18 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     xmlns="http://www.w3.org/2000/svg"
                     width="18"
                     height="18"
@@ -5286,6 +5354,7 @@ function RichTextEditor(props: RichTextEditorProps) {
                     Select ContentVeda Widget
                   </label>
                   <select
+                    aria-label="Select ContentVeda Widget"
                     style={{
                       background:
                         "var(--cv-color-surface-sunken, rgba(0,0,0,0.3))",
@@ -5385,6 +5454,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showSocialModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Embed Social Post"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -5395,15 +5467,18 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     xmlns="http://www.w3.org/2000/svg"
                     width="18"
                     height="18"
@@ -5448,6 +5523,7 @@ function RichTextEditor(props: RichTextEditorProps) {
                       Platform
                     </label>
                     <select
+                      aria-label="Social Platform"
                       style={{
                         background:
                           "var(--cv-color-surface-sunken, rgba(0,0,0,0.3))",
@@ -5608,6 +5684,9 @@ function RichTextEditor(props: RichTextEditorProps) {
             {showFormulaModal ? (
               <div
                 className="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Math Formula"
                 style={{
                   background: "var(--cv-color-surface-raised, #1e293b)",
                   border:
@@ -5618,12 +5697,13 @@ function RichTextEditor(props: RichTextEditorProps) {
                 }}
               >
                 <h3
-                  className="flex items-center text-white"
+                  className="flex items-center"
                   style={{
                     fontSize: "18px",
                     fontWeight: "bold",
                     marginBottom: "20px",
                     gap: "8px",
+                    color: "var(--cv-color-text-main, #0f172a)",
                   }}
                 >
                   <span
@@ -5741,6 +5821,7 @@ function RichTextEditor(props: RichTextEditorProps) {
         }}
       >
         <textarea
+          aria-label="HTML source code"
           className="w-full flex-1 bg-transparent cv-rte-ok font-mono text-[14px] leading-loose outline-none"
           value={internalContent}
           onInput={(e) => handleSourceInput(e)}

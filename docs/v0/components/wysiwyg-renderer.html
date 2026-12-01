@@ -227,6 +227,7 @@ z"/>
           per-component: the Web Component tab's own <script src> and the npm
           link above both point at real, working files.
         -->
+        <a href="../accessibility.html" class="sidebar-link"><span class="sidebar-link-icon">♿</span> Accessibility Audit</a>
         <a href="../allure-report/" target="_blank" class="sidebar-link"><span class="sidebar-link-icon">✅</span> Test Report</a>
       </nav>
     </aside>
@@ -235,7 +236,10 @@ z"/>
     <div class="docs-content">
       <!-- Page Header -->
       <div class="page-header">
-        <div class="page-badge">✍ Component</div>
+        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+          <div class="page-badge">✍ Component</div>
+          <a href="../accessibility.html" class="page-badge" style="text-decoration:none;background:rgba(16,185,129,0.12);color:#10b981;border:1px solid rgba(16,185,129,0.3);" title="View full WCAG 2.2 AA Accessibility Audit Report">♿ WCAG 2.2 AA</a>
+        </div>
         <h1 class="page-title">WYSIWYG Renderer</h1>
         <p class="page-description">Safely renders rich-text HTML from a CMS with scoped typography styles and dark-mode support.</p>
       </div>
@@ -284,6 +288,7 @@ z"/>
           </div>
         </div>
       </div>
+      
 
 
       <!-- Code Tabs -->

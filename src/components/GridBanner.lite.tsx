@@ -142,6 +142,7 @@ export default function GridBanner(props: GridBannerProps) {
                   loop
                   muted
                   playsInline
+                  aria-hidden="true"
                   class="cv-grid-img"
                   style={{
                     objectFit: 'cover',
@@ -154,7 +155,7 @@ export default function GridBanner(props: GridBannerProps) {
               <Show when={item.media?.type !== 'video'}>
                 <img
                   src={item.media?.url}
-                  alt={item.title}
+                  alt={item.title || ''}
                   class="cv-grid-img"
                   style={{
                     objectFit: 'cover',

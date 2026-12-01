@@ -255,6 +255,7 @@ function Banner(props: BannerProps) {
       className={`cv-banner ${showSkeleton() ? "cv-image-shimmer" : ""} ${
         props.className || ""
       }`}
+      aria-busy={showSkeleton() ? "true" : "false"}
       style={{
         backgroundImage:
           shouldMount() &&
@@ -272,6 +273,7 @@ function Banner(props: BannerProps) {
     >
       {shouldMount() && !props.isLoading && hasVideo() ? (
         <video
+          aria-hidden="true"
           src={videoUrl()}
           autoPlay
           loop

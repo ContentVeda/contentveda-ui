@@ -1,12 +1,18 @@
 <template>
   <div
     role="region"
+    aria-roledescription="carousel"
+    aria-label="Alternating slider"
     ref="rootRef"
     :class="`cv-alt-slider ${showSkeleton ? 'cv-image-shimmer' : ''} ${
       className || ''
     }`"
     @mouseenter="async (event) => stopAutoPlay()"
     @mouseleave="async (event) => startAutoPlay()"
+    @focus="async (event) => stopAutoPlay()"
+    @blur="async (event) => startAutoPlay()"
+    @keydown="async (e) => handleKeyDown(e)"
+    :aria-busy="showSkeleton ? 'true' : 'false'"
     :style="{
       height: config?.height || '',
       minHeight: config?.height === 'auto' ? 'auto' : config?.minHeight || '',
@@ -69,6 +75,7 @@
                     <a
                       class="cv-alt-content-wrap"
                       :href="slideRow[colIndex].mapLinks[0].url"
+                      :tabIndex="slideIndex === currentIndex ? 0 : -1"
                       :style="{
                         display: 'block',
                         textDecoration: 'none',
@@ -82,6 +89,7 @@
                         "
                       >
                         <video
+                          aria-hidden="true"
                           :src="slideRow[colIndex].media?.url"
                           :autoPlay="true"
                           :loop="true"
@@ -201,6 +209,7 @@
                         "
                       >
                         <video
+                          aria-hidden="true"
                           :src="slideRow[colIndex].media?.url"
                           :autoPlay="true"
                           :loop="true"
@@ -317,6 +326,43 @@
         </div>
       </template>
     </div>
+    <template v-if="config?.autoStart !== false && totalSlides > 1">
+      <button
+        type="button"
+        class="cv-alt-pause"
+        :aria-label="isPaused ? 'Resume slideshow' : 'Pause slideshow'"
+        :aria-pressed="isPaused ? 'true' : 'false'"
+        @click="async (event) => togglePause()"
+      >
+        <template v-if="isPaused">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+        </template>
+
+        <template v-if="!isPaused">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+        </template>
+      </button>
+    </template>
+
     <template
       v-if="
         config?.showArrows &&
@@ -326,7 +372,7 @@
       <button
         type="button"
         class="cv-alt-arrow prev"
-        aria-label="Previous"
+        aria-label="Previous slide"
         @click="async (event) => prev()"
       >
         <svg
@@ -334,6 +380,8 @@
           fill="none"
           stroke="currentColor"
           stroke-width="2"
+          aria-hidden="true"
+          focusable="false"
         >
           <path d="M15 19l-7-7 7-7"></path>
         </svg>
@@ -341,7 +389,7 @@
       <button
         type="button"
         class="cv-alt-arrow next"
-        aria-label="Next"
+        aria-label="Next slide"
         @click="async (event) => next()"
       >
         <svg
@@ -349,6 +397,8 @@
           fill="none"
           stroke="currentColor"
           stroke-width="2"
+          aria-hidden="true"
+          focusable="false"
         >
           <path d="M9 5l7 7-7 7"></path>
         </svg>
@@ -432,6 +482,7 @@ export default defineComponent({
       currentIndex: 0,
       intervalId: null,
       isVisible: false,
+      isPaused: false,
       observerBox: {
         disconnect: null as (() => void) | null,
       },
@@ -500,6 +551,14 @@ export default defineComponent({
       this.currentIndex = index;
     },
     startAutoPlay() {
+      if (this.intervalId || this.isPaused) return;
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
       if (this.config?.autoStart !== false && this.totalSlides > 1) {
         this.intervalId = setInterval(() => {
           this.next();
@@ -509,6 +568,25 @@ export default defineComponent({
     stopAutoPlay() {
       if (this.intervalId) {
         clearInterval(this.intervalId);
+        this.intervalId = null;
+      }
+    },
+    togglePause() {
+      if (this.isPaused) {
+        this.isPaused = false;
+        this.startAutoPlay();
+      } else {
+        this.isPaused = true;
+        this.stopAutoPlay();
+      }
+    },
+    handleKeyDown(e: any) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        this.prev();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        this.next();
       }
     },
   },

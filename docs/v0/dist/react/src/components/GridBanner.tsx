@@ -134,6 +134,7 @@ function GridBanner(props: GridBannerProps) {
               <>
                 {item.media?.type === "video" ? (
                   <video
+                    aria-hidden="true"
                     className="cv-grid-img"
                     src={item.media?.url}
                     autoPlay
@@ -152,7 +153,7 @@ function GridBanner(props: GridBannerProps) {
                   <img
                     className="cv-grid-img"
                     src={item.media?.url}
-                    alt={item.title}
+                    alt={item.title || ""}
                     style={{
                       objectFit: "cover",
                       width: "100%",

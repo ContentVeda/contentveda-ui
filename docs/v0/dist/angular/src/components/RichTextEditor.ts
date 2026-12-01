@@ -43,6 +43,8 @@ let activeSavedRange: any = null;
         }"
     >
       <div
+        role="toolbar"
+        aria-label="Formatting options"
         [class]="'editor-toolbar select-none sticky top-0 z-10 w-full ' + (isReadOnly() ? 'opacity-60 pointer-events-none' : '')"
       >
         <div class="cv-toolbar-row cv-toolbar-row-1">
@@ -51,10 +53,13 @@ let activeSavedRange: any = null;
               type="button"
               class="cv-toolbar-btn"
               title="Undo"
+              aria-label="Undo"
               (mousedown)="$event.preventDefault()"
               (click)="format('undo')"
             >
               <svg
+                aria-hidden="true"
+                focusable="false"
                 xmlns="http://www.w3.org/2000/svg"
                 width="15"
                 height="15"
@@ -73,10 +78,13 @@ let activeSavedRange: any = null;
               type="button"
               class="cv-toolbar-btn"
               title="Redo"
+              aria-label="Redo"
               (mousedown)="$event.preventDefault()"
               (click)="format('redo')"
             >
               <svg
+                aria-hidden="true"
+                focusable="false"
                 xmlns="http://www.w3.org/2000/svg"
                 width="15"
                 height="15"
@@ -95,7 +103,7 @@ let activeSavedRange: any = null;
           <div class="cv-toolbar-divider"></div>
           <ng-container *ngIf="showToolbarOption('headings')"
             ><div class="cv-toolbar-select-wrapper">
-              <span class="cv-toolbar-select-icon"
+              <span class="cv-toolbar-select-icon" aria-hidden="true"
                 ><svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="14"
@@ -114,6 +122,7 @@ let activeSavedRange: any = null;
               <select
                 class="cv-toolbar-select"
                 title="Paragraph Style"
+                aria-label="Paragraph Style"
                 [attr.value]="headingFormat"
                 (mousedown)="saveSelection()"
                 (change)="formatHeading($event.target.value)"
@@ -124,7 +133,7 @@ let activeSavedRange: any = null;
                 <option value="H3">Heading 3</option>
                 <option value="H4">Heading 4</option>
               </select>
-              <span class="cv-toolbar-select-chevron"
+              <span class="cv-toolbar-select-chevron" aria-hidden="true"
                 ><svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="12"
@@ -143,6 +152,7 @@ let activeSavedRange: any = null;
             <select
               class="cv-toolbar-select no-icon"
               title="Font Family"
+              aria-label="Font Family"
               [attr.value]="fontFamily"
               (mousedown)="saveSelection()"
               (change)="
@@ -157,7 +167,7 @@ let activeSavedRange: any = null;
               <option value="Georgia">Georgia</option>
               <option value="system-ui">System Sans</option>
             </select>
-            <span class="cv-toolbar-select-chevron"
+            <span class="cv-toolbar-select-chevron" aria-hidden="true"
               ><svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="10"
@@ -176,6 +186,7 @@ let activeSavedRange: any = null;
             <select
               class="cv-toolbar-select no-icon"
               title="Font Size"
+              aria-label="Font Size"
               [attr.value]="fontSize"
               (mousedown)="saveSelection()"
               (change)="
@@ -1145,16 +1156,18 @@ let activeSavedRange: any = null;
                 type="button"
                 class="cv-class-apply-btn"
                 title="Apply Class"
+                aria-label="Apply Class"
                 (mousedown)="
           $event.preventDefault();
           applyClassFromInput($event);
         "
                 [ngStyle]="{
           border: 'none',
-          background: 'var(--cv-color-primary, #0284c7)',
-          color: '#fff',
+          background: 'var(--cv-color-primary-fill, #245066)',
+          color: 'var(--cv-color-on-primary, #fff)',
           borderRadius: '4px',
-          padding: '1px 6px',
+          padding: '2px 8px',
+          minHeight: '24px',
           fontSize: '11px',
           cursor: 'pointer',
           fontWeight: 600,
@@ -1262,8 +1275,12 @@ let activeSavedRange: any = null;
         }"
       >
         <div
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Rich text editor"
           #editorRef
           [attr.contentEditable]='isReadOnly() ? "false" : "true"'
+          [attr.aria-readonly]='isReadOnly() ? "true" : "false"'
           [class]="'wysiwyg-content outline-none prose prose-invert max-w-none ' + (isReadOnly() ? 'cv-readonly' : '')"
           (input)="handleInput()"
           (focus)="handleFocus()"
@@ -1463,12 +1480,22 @@ let activeSavedRange: any = null;
             (click)="handleBackdropClick($event)"
           >
             <ng-container *ngIf="showAiModal"
-              ><div class="cv-ai-modal shadow-2xl">
+              ><div
+                class="cv-ai-modal shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="ContentVeda AI Assistant"
+              >
                 <div class="cv-ai-modal-header">
                   <div
-                    class="flex items-center gap-2 text-white font-bold text-base"
+                    class="flex items-center gap-2 font-bold text-base"
+                    [ngStyle]="{
+          color: 'var(--cv-color-text-main, #0f172a)'
+        }"
                   >
                     <svg
+                      aria-hidden="true"
+                      focusable="false"
                       class="text-purple-400"
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
@@ -1485,7 +1512,17 @@ let activeSavedRange: any = null;
                   </div>
                   <button
                     type="button"
-                    class="text-slate-400 hover:text-white text-lg font-bold"
+                    aria-label="Close AI Assistant"
+                    [ngStyle]="{
+          minWidth: '28px',
+          minHeight: '28px',
+          background: 'transparent',
+          border: 'none',
+          color: 'var(--cv-color-text-secondary, #475569)',
+          fontSize: '18px',
+          fontWeight: 'bold',
+          cursor: 'pointer'
+        }"
                     (click)="closeAiModal()"
                   >
                     ×
@@ -1556,6 +1593,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showImageModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Image"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -1565,12 +1605,13 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <svg
@@ -1731,6 +1772,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showVideoModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Video"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -1740,12 +1784,13 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <svg
@@ -1869,6 +1914,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showButtonModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Button"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -1878,15 +1926,18 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     xmlns="http://www.w3.org/2000/svg"
                     width="18"
                     height="18"
@@ -1940,6 +1991,7 @@ let activeSavedRange: any = null;
                       >Button Style</label
                     >
                     <select
+                      aria-label="Button Style"
                       [ngStyle]="{
           background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2100,6 +2152,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showTableModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Table Grid"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2109,12 +2164,13 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <svg
@@ -2313,6 +2369,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showLinkModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Hyperlink"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2322,12 +2381,13 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <svg
@@ -2439,6 +2499,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showWidgetModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Component"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2448,15 +2511,18 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     xmlns="http://www.w3.org/2000/svg"
                     width="18"
                     height="18"
@@ -2497,6 +2563,7 @@ let activeSavedRange: any = null;
                     >Select ContentVeda Widget</label
                   >
                   <select
+                    aria-label="Select ContentVeda Widget"
                     [ngStyle]="{
           background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2592,6 +2659,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showSocialModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Embed Social Post"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2601,15 +2671,18 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     xmlns="http://www.w3.org/2000/svg"
                     width="18"
                     height="18"
@@ -2656,6 +2729,7 @@ let activeSavedRange: any = null;
                       >Platform</label
                     >
                     <select
+                      aria-label="Social Platform"
                       [ngStyle]="{
           background: 'var(--cv-color-surface-sunken, rgba(0,0,0,0.3))',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2805,6 +2879,9 @@ let activeSavedRange: any = null;
             <ng-container *ngIf="showFormulaModal"
               ><div
                 class="shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Insert Math Formula"
                 [ngStyle]="{
           background: 'var(--cv-color-surface-raised, #1e293b)',
           border: '1px solid var(--cv-color-border, rgba(255,255,255,0.1))',
@@ -2814,12 +2891,13 @@ let activeSavedRange: any = null;
         }"
               >
                 <h3
-                  class="flex items-center text-white"
+                  class="flex items-center"
                   [ngStyle]="{
           fontSize: '18px',
           fontWeight: 'bold',
           marginBottom: '20px',
-          gap: '8px'
+          gap: '8px',
+          color: 'var(--cv-color-text-main, #0f172a)'
         }"
                 >
                   <span
@@ -2927,6 +3005,7 @@ let activeSavedRange: any = null;
         }"
       >
         <textarea
+          aria-label="HTML source code"
           class="w-full flex-1 bg-transparent cv-rte-ok font-mono text-[14px] leading-loose outline-none"
           [value]="internalContent"
           (input)="handleSourceInput($event)"

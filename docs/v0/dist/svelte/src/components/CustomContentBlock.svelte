@@ -197,6 +197,7 @@ shape when the owning type has one.
       {#if blockIsVideo()}
         <video
           class="cv-custom-hero-media"
+          aria-hidden="true"
           src={media?.url}
           autoPlay={true}
           loop={true}

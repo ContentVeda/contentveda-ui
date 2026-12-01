@@ -3711,16 +3711,23 @@ class RichTextEditor extends HTMLElement {
 
     this._root.innerHTML = `
       <div data-el="div-rich-text-editor-1" data-ref="RichTextEditor-rootRef">
-        <div data-el="div-rich-text-editor-2">
+        <div
+          role="toolbar"
+          aria-label="Formatting options"
+          data-el="div-rich-text-editor-2"
+        >
           <div class="cv-toolbar-row cv-toolbar-row-1">
             <div class="cv-toolbar-group">
               <button
                 type="button"
                 class="cv-toolbar-btn"
                 title="Undo"
+                aria-label="Undo"
                 data-el="button-rich-text-editor-1"
               >
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   xmlns="http://www.w3.org/2000/svg"
                   width="15"
                   height="15"
@@ -3739,9 +3746,12 @@ class RichTextEditor extends HTMLElement {
                 type="button"
                 class="cv-toolbar-btn"
                 title="Redo"
+                aria-label="Redo"
                 data-el="button-rich-text-editor-2"
               >
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   xmlns="http://www.w3.org/2000/svg"
                   width="15"
                   height="15"
@@ -3760,7 +3770,7 @@ class RichTextEditor extends HTMLElement {
             <div class="cv-toolbar-divider"></div>
             <template data-el="show-rich-text-editor">
               <div class="cv-toolbar-select-wrapper">
-                <span class="cv-toolbar-select-icon">
+                <span class="cv-toolbar-select-icon" aria-hidden="true">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="14"
@@ -3780,6 +3790,7 @@ class RichTextEditor extends HTMLElement {
                 <select
                   class="cv-toolbar-select"
                   title="Paragraph Style"
+                  aria-label="Paragraph Style"
                   data-el="select-rich-text-editor-1"
                   data-dom-state="RichTextEditor-select-rich-text-editor-1"
                 >
@@ -3789,7 +3800,7 @@ class RichTextEditor extends HTMLElement {
                   <option value="H3">Heading 3</option>
                   <option value="H4">Heading 4</option>
                 </select>
-                <span class="cv-toolbar-select-chevron">
+                <span class="cv-toolbar-select-chevron" aria-hidden="true">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="12"
@@ -3810,6 +3821,7 @@ class RichTextEditor extends HTMLElement {
               <select
                 class="cv-toolbar-select no-icon"
                 title="Font Family"
+                aria-label="Font Family"
                 data-el="select-rich-text-editor-2"
                 data-dom-state="RichTextEditor-select-rich-text-editor-2"
               >
@@ -3820,7 +3832,7 @@ class RichTextEditor extends HTMLElement {
                 <option value="Georgia">Georgia</option>
                 <option value="system-ui">System Sans</option>
               </select>
-              <span class="cv-toolbar-select-chevron">
+              <span class="cv-toolbar-select-chevron" aria-hidden="true">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="10"
@@ -3840,6 +3852,7 @@ class RichTextEditor extends HTMLElement {
               <select
                 class="cv-toolbar-select no-icon"
                 title="Font Size"
+                aria-label="Font Size"
                 data-el="select-rich-text-editor-3"
                 data-dom-state="RichTextEditor-select-rich-text-editor-3"
               >
@@ -4696,6 +4709,7 @@ class RichTextEditor extends HTMLElement {
                   type="button"
                   class="cv-class-apply-btn"
                   title="Apply Class"
+                  aria-label="Apply Class"
                   data-el="button-rich-text-editor-37"
                 >
                   Apply
@@ -4791,6 +4805,9 @@ class RichTextEditor extends HTMLElement {
         </div>
         <div data-el="div-rich-text-editor-7">
           <div
+            role="textbox"
+            aria-multiline="true"
+            aria-label="Rich text editor"
             data-el="div-rich-text-editor-8"
             data-ref="RichTextEditor-editorRef"
           ></div>
@@ -4928,12 +4945,20 @@ class RichTextEditor extends HTMLElement {
               data-el="div-rich-text-editor-13"
             >
               <template data-el="show-rich-text-editor-30">
-                <div class="cv-ai-modal shadow-2xl">
+                <div
+                  class="cv-ai-modal shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="ContentVeda AI Assistant"
+                >
                   <div class="cv-ai-modal-header">
                     <div
-                      class="flex items-center gap-2 text-white font-bold text-base"
+                      class="flex items-center gap-2 font-bold text-base"
+                      data-el="div-rich-text-editor-14"
                     >
                       <svg
+                        aria-hidden="true"
+                        focusable="false"
                         class="text-purple-400"
                         xmlns="http://www.w3.org/2000/svg"
                         width="18"
@@ -4950,13 +4975,13 @@ class RichTextEditor extends HTMLElement {
                     </div>
                     <button
                       type="button"
-                      class="text-slate-400 hover:text-white text-lg font-bold"
+                      aria-label="Close AI Assistant"
                       data-el="button-rich-text-editor-49"
                     >
                       ×
                     </button>
                   </div>
-                  <div data-el="div-rich-text-editor-14">
+                  <div data-el="div-rich-text-editor-15">
                     <button
                       type="button"
                       class="cv-ai-pill-btn"
@@ -4986,7 +5011,7 @@ class RichTextEditor extends HTMLElement {
                       🔍 Fix Grammar & Syntax
                     </button>
                   </div>
-                  <div data-el="div-rich-text-editor-15">
+                  <div data-el="div-rich-text-editor-16">
                     <button type="button" data-el="button-rich-text-editor-54">
                       Close
                     </button>
@@ -4994,11 +5019,14 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-31">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-16">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-1"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Insert Image"
+                  data-el="div-rich-text-editor-17"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-1">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
@@ -5018,8 +5046,8 @@ class RichTextEditor extends HTMLElement {
       
                     Insert Image
                   </h3>
-                  <div data-el="div-rich-text-editor-17">
-                    <div data-el="div-rich-text-editor-18">
+                  <div data-el="div-rich-text-editor-18">
+                    <div data-el="div-rich-text-editor-19">
                       <label data-el="label-rich-text-editor-3">Image URL</label>
                       <input
                         type="url"
@@ -5029,7 +5057,7 @@ class RichTextEditor extends HTMLElement {
                         data-dom-state="RichTextEditor-input-rich-text-editor-4"
                       />
                     </div>
-                    <div data-el="div-rich-text-editor-19">
+                    <div data-el="div-rich-text-editor-20">
                       <label data-el="label-rich-text-editor-4">
                         Alt Text (Accessibility & SEO)
                       </label>
@@ -5042,7 +5070,7 @@ class RichTextEditor extends HTMLElement {
                       />
                     </div>
                   </div>
-                  <div data-el="div-rich-text-editor-20">
+                  <div data-el="div-rich-text-editor-21">
                     <button type="button" data-el="button-rich-text-editor-55">
                       Cancel
                     </button>
@@ -5053,11 +5081,14 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-32">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-21">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-2"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Insert Video"
+                  data-el="div-rich-text-editor-22"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-2">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
@@ -5084,8 +5115,8 @@ class RichTextEditor extends HTMLElement {
       
                     Insert Video
                   </h3>
-                  <div data-el="div-rich-text-editor-22">
-                    <div data-el="div-rich-text-editor-23">
+                  <div data-el="div-rich-text-editor-23">
+                    <div data-el="div-rich-text-editor-24">
                       <label data-el="label-rich-text-editor-5">
                         Video URL (YouTube, Vimeo, or MP4)
                       </label>
@@ -5098,7 +5129,7 @@ class RichTextEditor extends HTMLElement {
                       />
                     </div>
                   </div>
-                  <div data-el="div-rich-text-editor-24">
+                  <div data-el="div-rich-text-editor-25">
                     <button type="button" data-el="button-rich-text-editor-57">
                       Cancel
                     </button>
@@ -5109,12 +5140,17 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-33">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-25">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-3"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Insert Button"
+                  data-el="div-rich-text-editor-26"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-3">
                     <svg
+                      aria-hidden="true"
+                      focusable="false"
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
                       height="18"
@@ -5133,10 +5169,11 @@ class RichTextEditor extends HTMLElement {
       
                     Insert Button
                   </h3>
-                  <div data-el="div-rich-text-editor-26">
-                    <div data-el="div-rich-text-editor-27">
+                  <div data-el="div-rich-text-editor-27">
+                    <div data-el="div-rich-text-editor-28">
                       <label data-el="label-rich-text-editor-6">Button Style</label>
                       <select
+                        aria-label="Button Style"
                         data-el="select-rich-text-editor-4"
                         data-dom-state="RichTextEditor-select-rich-text-editor-4"
                       >
@@ -5151,7 +5188,7 @@ class RichTextEditor extends HTMLElement {
                         </option>
                       </select>
                     </div>
-                    <div data-el="div-rich-text-editor-28">
+                    <div data-el="div-rich-text-editor-29">
                       <label data-el="label-rich-text-editor-7">Button Label</label>
                       <input
                         type="text"
@@ -5161,7 +5198,7 @@ class RichTextEditor extends HTMLElement {
                         data-dom-state="RichTextEditor-input-rich-text-editor-7"
                       />
                     </div>
-                    <div data-el="div-rich-text-editor-29">
+                    <div data-el="div-rich-text-editor-30">
                       <label data-el="label-rich-text-editor-8">Target URL</label>
                       <input
                         type="url"
@@ -5172,7 +5209,7 @@ class RichTextEditor extends HTMLElement {
                       />
                     </div>
                   </div>
-                  <div data-el="div-rich-text-editor-30">
+                  <div data-el="div-rich-text-editor-31">
                     <button type="button" data-el="button-rich-text-editor-59">
                       Cancel
                     </button>
@@ -5183,11 +5220,14 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-34">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-31">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-4"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Insert Table Grid"
+                  data-el="div-rich-text-editor-32"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-4">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
@@ -5209,8 +5249,8 @@ class RichTextEditor extends HTMLElement {
       
                     Insert Table Grid
                   </h3>
-                  <div data-el="div-rich-text-editor-32">
-                    <div data-el="div-rich-text-editor-33">
+                  <div data-el="div-rich-text-editor-33">
+                    <div data-el="div-rich-text-editor-34">
                       <label data-el="label-rich-text-editor-9">Rows</label>
                       <input
                         type="number"
@@ -5221,7 +5261,7 @@ class RichTextEditor extends HTMLElement {
                         data-dom-state="RichTextEditor-input-rich-text-editor-9"
                       />
                     </div>
-                    <div data-el="div-rich-text-editor-34">
+                    <div data-el="div-rich-text-editor-35">
                       <label data-el="label-rich-text-editor-10">Columns</label>
                       <input
                         type="number"
@@ -5233,7 +5273,7 @@ class RichTextEditor extends HTMLElement {
                       />
                     </div>
                   </div>
-                  <div data-el="div-rich-text-editor-35">
+                  <div data-el="div-rich-text-editor-36">
                     <input
                       type="checkbox"
                       id="cv-header-check"
@@ -5244,7 +5284,7 @@ class RichTextEditor extends HTMLElement {
                       Include header row
                     </label>
                   </div>
-                  <div data-el="div-rich-text-editor-36">
+                  <div data-el="div-rich-text-editor-37">
                     <button type="button" data-el="button-rich-text-editor-61">
                       Cancel
                     </button>
@@ -5255,11 +5295,14 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-35">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-37">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-5"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Insert Hyperlink"
+                  data-el="div-rich-text-editor-38"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-5">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
@@ -5282,7 +5325,7 @@ class RichTextEditor extends HTMLElement {
       
                     Insert Hyperlink
                   </h3>
-                  <div data-el="div-rich-text-editor-38">
+                  <div data-el="div-rich-text-editor-39">
                     <label data-el="label-rich-text-editor-12">URL Destination</label>
                     <input
                       type="url"
@@ -5292,7 +5335,7 @@ class RichTextEditor extends HTMLElement {
                       data-dom-state="RichTextEditor-input-rich-text-editor-12"
                     />
                   </div>
-                  <div data-el="div-rich-text-editor-39">
+                  <div data-el="div-rich-text-editor-40">
                     <button type="button" data-el="button-rich-text-editor-63">
                       Cancel
                     </button>
@@ -5303,12 +5346,17 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-36">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-40">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-6"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Insert Component"
+                  data-el="div-rich-text-editor-41"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-6">
                     <svg
+                      aria-hidden="true"
+                      focusable="false"
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
                       height="18"
@@ -5328,11 +5376,12 @@ class RichTextEditor extends HTMLElement {
       
                     Insert Component
                   </h3>
-                  <div data-el="div-rich-text-editor-41">
+                  <div data-el="div-rich-text-editor-42">
                     <label data-el="label-rich-text-editor-13">
                       Select ContentVeda Widget
                     </label>
                     <select
+                      aria-label="Select ContentVeda Widget"
                       data-el="select-rich-text-editor-5"
                       data-dom-state="RichTextEditor-select-rich-text-editor-5"
                     >
@@ -5350,7 +5399,7 @@ class RichTextEditor extends HTMLElement {
                       </option>
                     </select>
                   </div>
-                  <div data-el="div-rich-text-editor-42">
+                  <div data-el="div-rich-text-editor-43">
                     <button type="button" data-el="button-rich-text-editor-65">
                       Cancel
                     </button>
@@ -5361,12 +5410,17 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-37">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-43">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-7"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Embed Social Post"
+                  data-el="div-rich-text-editor-44"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-7">
                     <svg
+                      aria-hidden="true"
+                      focusable="false"
                       xmlns="http://www.w3.org/2000/svg"
                       width="18"
                       height="18"
@@ -5385,10 +5439,11 @@ class RichTextEditor extends HTMLElement {
       
                     Embed Social Post
                   </h3>
-                  <div data-el="div-rich-text-editor-44">
-                    <div data-el="div-rich-text-editor-45">
+                  <div data-el="div-rich-text-editor-45">
+                    <div data-el="div-rich-text-editor-46">
                       <label data-el="label-rich-text-editor-14">Platform</label>
                       <select
+                        aria-label="Social Platform"
                         data-el="select-rich-text-editor-6"
                         data-dom-state="RichTextEditor-select-rich-text-editor-6"
                       >
@@ -5415,7 +5470,7 @@ class RichTextEditor extends HTMLElement {
                         </option>
                       </select>
                     </div>
-                    <div data-el="div-rich-text-editor-46">
+                    <div data-el="div-rich-text-editor-47">
                       <label data-el="label-rich-text-editor-15">Post URL</label>
                       <input
                         type="url"
@@ -5426,7 +5481,7 @@ class RichTextEditor extends HTMLElement {
                       />
                     </div>
                   </div>
-                  <div data-el="div-rich-text-editor-47">
+                  <div data-el="div-rich-text-editor-48">
                     <button type="button" data-el="button-rich-text-editor-67">
                       Cancel
                     </button>
@@ -5437,11 +5492,14 @@ class RichTextEditor extends HTMLElement {
                 </div>
               </template>
               <template data-el="show-rich-text-editor-38">
-                <div class="shadow-2xl" data-el="div-rich-text-editor-48">
-                  <h3
-                    class="flex items-center text-white"
-                    data-el="h3-rich-text-editor-8"
-                  >
+                <div
+                  class="shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Insert Math Formula"
+                  data-el="div-rich-text-editor-49"
+                >
+                  <h3 class="flex items-center" data-el="h3-rich-text-editor-8">
                     <span
                       class="font-serif italic font-bold text-base"
                       data-el="span-rich-text-editor-6"
@@ -5451,7 +5509,7 @@ class RichTextEditor extends HTMLElement {
       
                     Insert Math Formula
                   </h3>
-                  <div data-el="div-rich-text-editor-49">
+                  <div data-el="div-rich-text-editor-50">
                     <label data-el="label-rich-text-editor-16">
                       Formula Expression
                     </label>
@@ -5463,7 +5521,7 @@ class RichTextEditor extends HTMLElement {
                       data-dom-state="RichTextEditor-input-rich-text-editor-14"
                     />
                   </div>
-                  <div data-el="div-rich-text-editor-50">
+                  <div data-el="div-rich-text-editor-51">
                     <button type="button" data-el="button-rich-text-editor-69">
                       Cancel
                     </button>
@@ -5476,8 +5534,9 @@ class RichTextEditor extends HTMLElement {
             </div>
           </template>
         </div>
-        <div data-el="div-rich-text-editor-51">
+        <div data-el="div-rich-text-editor-52">
           <textarea
+            aria-label="HTML source code"
             class="w-full flex-1 bg-transparent cv-rte-ok font-mono text-[14px] leading-loose outline-none"
             data-el="textarea-rich-text-editor-1"
             data-dom-state="RichTextEditor-textarea-rich-text-editor-1"
@@ -6607,10 +6666,11 @@ class RichTextEditor extends HTMLElement {
         );
         __cvAssignStyle(el.style, {
           border: "none",
-          background: "var(--cv-color-primary, #0284c7)",
-          color: "#fff",
+          background: "var(--cv-color-primary-fill, #245066)",
+          color: "var(--cv-color-on-primary, #fff)",
           borderRadius: "4px",
-          padding: "1px 6px",
+          padding: "2px 8px",
+          minHeight: "24px",
           fontSize: "11px",
           cursor: "pointer",
           fontWeight: 600,
@@ -6746,6 +6806,10 @@ class RichTextEditor extends HTMLElement {
         el.setAttribute(
           "contentEditable",
           this.state.isReadOnly() ? "false" : "true"
+        );
+        el.setAttribute(
+          "aria-readonly",
+          this.state.isReadOnly() ? "true" : "false"
         );
         el.className = `wysiwyg-content outline-none prose prose-invert max-w-none ${
           this.state.isReadOnly() ? "cv-readonly" : ""
@@ -6989,14 +7053,32 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
+      .querySelectorAll("[data-el='div-rich-text-editor-14']")
+      .forEach((el) => {
+        __cvAssignStyle(el.style, {
+          color: "var(--cv-color-text-main, #0f172a)",
+        });
+      });
+
+    this._root
       .querySelectorAll("[data-el='button-rich-text-editor-49']")
       .forEach((el) => {
+        __cvAssignStyle(el.style, {
+          minWidth: "28px",
+          minHeight: "28px",
+          background: "transparent",
+          border: "none",
+          color: "var(--cv-color-text-secondary, #475569)",
+          fontSize: "18px",
+          fontWeight: "bold",
+          cursor: "pointer",
+        });
         el.removeEventListener("click", this.onButtonRichTextEditor49Click);
         el.addEventListener("click", this.onButtonRichTextEditor49Click);
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-14']")
+      .querySelectorAll("[data-el='div-rich-text-editor-15']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7035,7 +7117,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-15']")
+      .querySelectorAll("[data-el='div-rich-text-editor-16']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7070,7 +7152,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-16']")
+      .querySelectorAll("[data-el='div-rich-text-editor-17']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -7089,6 +7171,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -7101,7 +7184,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-17']")
+      .querySelectorAll("[data-el='div-rich-text-editor-18']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7112,7 +7195,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-18']")
+      .querySelectorAll("[data-el='div-rich-text-editor-19']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7155,7 +7238,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-19']")
+      .querySelectorAll("[data-el='div-rich-text-editor-20']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7198,7 +7281,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-20']")
+      .querySelectorAll("[data-el='div-rich-text-editor-21']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7254,7 +7337,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-21']")
+      .querySelectorAll("[data-el='div-rich-text-editor-22']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -7273,6 +7356,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -7285,7 +7369,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-22']")
+      .querySelectorAll("[data-el='div-rich-text-editor-23']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7296,7 +7380,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-23']")
+      .querySelectorAll("[data-el='div-rich-text-editor-24']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7339,7 +7423,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-24']")
+      .querySelectorAll("[data-el='div-rich-text-editor-25']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7394,7 +7478,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-25']")
+      .querySelectorAll("[data-el='div-rich-text-editor-26']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -7413,6 +7497,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -7425,7 +7510,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-26']")
+      .querySelectorAll("[data-el='div-rich-text-editor-27']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7436,7 +7521,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-27']")
+      .querySelectorAll("[data-el='div-rich-text-editor-28']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7500,7 +7585,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-28']")
+      .querySelectorAll("[data-el='div-rich-text-editor-29']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7543,7 +7628,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-29']")
+      .querySelectorAll("[data-el='div-rich-text-editor-30']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7586,7 +7671,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-30']")
+      .querySelectorAll("[data-el='div-rich-text-editor-31']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7642,7 +7727,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-31']")
+      .querySelectorAll("[data-el='div-rich-text-editor-32']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -7661,6 +7746,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -7673,7 +7759,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-32']")
+      .querySelectorAll("[data-el='div-rich-text-editor-33']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7683,7 +7769,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-33']")
+      .querySelectorAll("[data-el='div-rich-text-editor-34']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           flex: 1,
@@ -7728,7 +7814,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-34']")
+      .querySelectorAll("[data-el='div-rich-text-editor-35']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           flex: 1,
@@ -7773,7 +7859,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-35']")
+      .querySelectorAll("[data-el='div-rich-text-editor-36']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7810,7 +7896,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-36']")
+      .querySelectorAll("[data-el='div-rich-text-editor-37']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7865,7 +7951,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-37']")
+      .querySelectorAll("[data-el='div-rich-text-editor-38']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -7884,6 +7970,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -7896,7 +7983,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-38']")
+      .querySelectorAll("[data-el='div-rich-text-editor-39']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7940,7 +8027,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-39']")
+      .querySelectorAll("[data-el='div-rich-text-editor-40']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -7995,7 +8082,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-40']")
+      .querySelectorAll("[data-el='div-rich-text-editor-41']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -8014,6 +8101,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -8026,7 +8114,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-41']")
+      .querySelectorAll("[data-el='div-rich-text-editor-42']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8100,7 +8188,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-42']")
+      .querySelectorAll("[data-el='div-rich-text-editor-43']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8156,7 +8244,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-43']")
+      .querySelectorAll("[data-el='div-rich-text-editor-44']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -8175,6 +8263,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -8187,7 +8276,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-44']")
+      .querySelectorAll("[data-el='div-rich-text-editor-45']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8198,7 +8287,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-45']")
+      .querySelectorAll("[data-el='div-rich-text-editor-46']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8287,7 +8376,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-46']")
+      .querySelectorAll("[data-el='div-rich-text-editor-47']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8330,7 +8419,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-47']")
+      .querySelectorAll("[data-el='div-rich-text-editor-48']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8385,7 +8474,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-48']")
+      .querySelectorAll("[data-el='div-rich-text-editor-49']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           background: "var(--cv-color-surface-raised, #1e293b)",
@@ -8404,6 +8493,7 @@ class RichTextEditor extends HTMLElement {
           fontWeight: "bold",
           marginBottom: "20px",
           gap: "8px",
+          color: "var(--cv-color-text-main, #0f172a)",
         });
       });
 
@@ -8416,7 +8506,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-49']")
+      .querySelectorAll("[data-el='div-rich-text-editor-50']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8461,7 +8551,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-50']")
+      .querySelectorAll("[data-el='div-rich-text-editor-51']")
       .forEach((el) => {
         __cvAssignStyle(el.style, {
           display: "flex",
@@ -8508,7 +8598,7 @@ class RichTextEditor extends HTMLElement {
       });
 
     this._root
-      .querySelectorAll("[data-el='div-rich-text-editor-51']")
+      .querySelectorAll("[data-el='div-rich-text-editor-52']")
       .forEach((el) => {
         el.className = `editor-source flex-1 relative min-h-[350px] overflow-hidden cv-mode-src-${this.state.mode}`;
         __cvAssignStyle(el.style, {

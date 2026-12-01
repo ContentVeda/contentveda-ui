@@ -51,6 +51,11 @@
         .cv-banner-cta:hover {
           filter: brightness(1.1);
         }
+        .cv-banner-cta:focus-visible {
+          outline: 3px solid var(--cv-color-on-media, #ffffff);
+          outline-offset: 2px;
+          box-shadow: 0 0 0 5px var(--cv-color-focus, #245066);
+        }
         .cv-banner-bg-effect {
           display: block;
         }
@@ -115,8 +120,9 @@
            Uses outline (not box-shadow) so it still renders in Windows
            High Contrast / forced-colors mode. */
         .cv-hotspot:focus-visible {
-          outline: 3px solid var(--cv-color-focus, #245066);
+          outline: 3px solid var(--cv-color-on-media, #ffffff);
           outline-offset: 2px;
+          box-shadow: 0 0 0 5px var(--cv-color-focus, #245066);
           border-radius: 2px;
         }
 

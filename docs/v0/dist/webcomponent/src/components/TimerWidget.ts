@@ -258,7 +258,7 @@ class TimerWidget extends HTMLElement {
             </div>
           </template>
           <template data-el="show-timer-widget-6">
-            <p class="cv-timer-expired">
+            <p class="cv-timer-expired" role="status" aria-live="polite">
               <template data-el="div-timer-widget-10">
                 <!-- props.expiredText -->
               </template>

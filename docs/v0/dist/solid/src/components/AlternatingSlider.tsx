@@ -48,6 +48,8 @@ function AlternatingSlider(props: AlternatingSliderProps) {
 
   const [isVisible, setIsVisible] = createSignal(false);
 
+  const [isPaused, setIsPaused] = createSignal(false);
+
   const [observerBox, setObserverBox] = createSignal({
     disconnect: null as (() => void) | null,
   });
@@ -93,6 +95,14 @@ function AlternatingSlider(props: AlternatingSliderProps) {
   }
 
   function startAutoPlay() {
+    if (intervalId() || isPaused()) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     if (props.config?.autoStart !== false && totalSlides() > 1) {
       setIntervalId(
         setInterval(() => {
@@ -105,6 +115,27 @@ function AlternatingSlider(props: AlternatingSliderProps) {
   function stopAutoPlay() {
     if (intervalId()) {
       clearInterval(intervalId());
+      setIntervalId(null);
+    }
+  }
+
+  function togglePause() {
+    if (isPaused()) {
+      setIsPaused(false);
+      startAutoPlay();
+    } else {
+      setIsPaused(true);
+      stopAutoPlay();
+    }
+  }
+
+  function handleKeyDown(e: any) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
     }
   }
 
@@ -136,9 +167,15 @@ function AlternatingSlider(props: AlternatingSliderProps) {
           props.className || ""
         }`}
         role="region"
+        aria-roledescription="carousel"
+        aria-label="Alternating slider"
         ref={rootRef!}
         onMouseEnter={(event) => stopAutoPlay()}
         onMouseLeave={(event) => startAutoPlay()}
+        onFocus={(event) => stopAutoPlay()}
+        onBlur={(event) => startAutoPlay()}
+        onKeyDown={(e) => handleKeyDown(e)}
+        aria-busy={showSkeleton() ? "true" : "false"}
         style={{
           height: props.config?.height || "",
           "min-height":
@@ -214,6 +251,9 @@ function AlternatingSlider(props: AlternatingSliderProps) {
                                 <a
                                   class="cv-alt-content-wrap"
                                   href={slideRow[colIndex].mapLinks[0].url}
+                                  tabIndex={
+                                    slideIndex === currentIndex() ? 0 : -1
+                                  }
                                   style={{
                                     display: "block",
                                     "text-decoration": "none",
@@ -230,6 +270,7 @@ function AlternatingSlider(props: AlternatingSliderProps) {
                                       class={`cv-alt-bg-video ${
                                         showSkeleton() ? "cv-image-shimmer" : ""
                                       }`}
+                                      aria-hidden="true"
                                       src={slideRow[colIndex].media?.url}
                                       autoPlay={true}
                                       loop={true}
@@ -349,6 +390,7 @@ function AlternatingSlider(props: AlternatingSliderProps) {
                                       class={`cv-alt-bg-video ${
                                         showSkeleton() ? "cv-image-shimmer" : ""
                                       }`}
+                                      aria-hidden="true"
                                       src={slideRow[colIndex].media?.url}
                                       autoPlay={true}
                                       loop={true}
@@ -465,6 +507,41 @@ function AlternatingSlider(props: AlternatingSliderProps) {
             }}
           </For>
         </div>
+        <Show when={props.config?.autoStart !== false && totalSlides() > 1}>
+          <button
+            class="cv-alt-pause"
+            type="button"
+            aria-label={isPaused() ? "Resume slideshow" : "Pause slideshow"}
+            aria-pressed={isPaused() ? "true" : "false"}
+            onClick={(event) => togglePause()}
+          >
+            <Show when={isPaused()}>
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <polygon points="6,4 20,12 6,20"></polygon>
+              </svg>
+            </Show>
+            <Show when={!isPaused()}>
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </Show>
+          </button>
+        </Show>
         <Show
           when={
             props.config?.showArrows &&
@@ -475,7 +552,7 @@ function AlternatingSlider(props: AlternatingSliderProps) {
             <button
               class="cv-alt-arrow prev"
               type="button"
-              aria-label="Previous"
+              aria-label="Previous slide"
               onClick={(event) => prev()}
             >
               <svg
@@ -483,6 +560,8 @@ function AlternatingSlider(props: AlternatingSliderProps) {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M15 19l-7-7 7-7"></path>
               </svg>
@@ -490,7 +569,7 @@ function AlternatingSlider(props: AlternatingSliderProps) {
             <button
               class="cv-alt-arrow next"
               type="button"
-              aria-label="Next"
+              aria-label="Next slide"
               onClick={(event) => next()}
             >
               <svg
@@ -498,6 +577,8 @@ function AlternatingSlider(props: AlternatingSliderProps) {
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
               >
                 <path d="M9 5l7 7-7 7"></path>
               </svg>

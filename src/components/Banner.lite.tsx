@@ -198,6 +198,7 @@ export default function Banner(props: BannerProps) {
     <div
       ref={rootRef}
       class={`cv-banner ${state.showSkeleton ? 'cv-image-shimmer' : ''} ${props.className || ''}`}
+      aria-busy={state.showSkeleton ? 'true' : 'false'}
       style={{
         backgroundImage: state.shouldMount && !props.isLoading && !state.hasVideo && state.imageUrl && props.config?.height !== 'auto' ? `url(${state.imageUrl})` : 'none',
         textAlign: state.alignment,
@@ -213,6 +214,7 @@ export default function Banner(props: BannerProps) {
           loop
           muted
           playsInline
+          aria-hidden="true"
           style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
         />
       </Show>

@@ -100,6 +100,7 @@ function MediaGrid(props: MediaGridProps) {
             >
               {props.primaryMedia.media?.type === "video" ? (
                 <video
+                  aria-hidden="true"
                   className="cv-media-asset"
                   src={props.primaryMedia.media?.url}
                   autoPlay
@@ -134,6 +135,7 @@ function MediaGrid(props: MediaGridProps) {
                 >
                   {item.media?.type === "video" ? (
                     <video
+                      aria-hidden="true"
                       className="cv-media-asset"
                       src={item.media?.url}
                       autoPlay

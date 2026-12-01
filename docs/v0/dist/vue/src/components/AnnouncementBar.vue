@@ -1,5 +1,7 @@
 <template>
   <div
+    role="region"
+    aria-label="Announcement"
     :class="`cv-announcement-bar ${className || ''}`"
     :style="{
       // Defaults pair white text with the ContentVeda brand teal, which

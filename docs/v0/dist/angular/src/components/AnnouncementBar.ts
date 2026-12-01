@@ -17,6 +17,8 @@ export interface AnnouncementBarProps {
   selector: "announcement-bar",
   template: `
     <div
+      role="region"
+      aria-label="Announcement"
       [class]="'cv-announcement-bar ' + (className || '')"
       [ngStyle]="{
           backgroundColor: backgroundColor || 'var(--cv-color-primary-fill, #245066)',

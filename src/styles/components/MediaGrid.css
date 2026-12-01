@@ -18,6 +18,10 @@
   background: var(--cv-color-surface);
   height: 100%;
 }
+.cv-media-primary:focus-visible, .cv-media-secondary-item:focus-visible {
+  outline: 3px solid var(--cv-color-focus, #245066);
+  outline-offset: 2px;
+}
 .cv-media-asset {
   width: 100%;
   height: 100%;

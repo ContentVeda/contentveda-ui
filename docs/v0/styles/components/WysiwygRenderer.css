@@ -23,6 +23,11 @@
           color: var(--cv-color-primary);
           text-decoration: underline;
         }
+        .cv-wysiwyg-content a:focus-visible {
+          outline: 3px solid var(--cv-color-focus, #245066);
+          outline-offset: 2px;
+          border-radius: 2px;
+        }
         .cv-wysiwyg-content img {
           max-width: 100%;
           height: auto;

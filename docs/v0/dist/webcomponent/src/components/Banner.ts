@@ -278,7 +278,7 @@ class Banner extends HTMLElement {
     this._root.innerHTML = `
       <div data-el="div-banner-1" data-ref="Banner-rootRef">
         <template data-el="show-banner">
-          <video data-el="video-banner-1"></video>
+          <video aria-hidden="true" data-el="video-banner-1"></video>
         </template>
         <template data-el="show-banner-2">
           <img alt="" data-el="img-banner-1" />
@@ -518,6 +518,7 @@ class Banner extends HTMLElement {
       el.className = `cv-banner ${
         this.state.showSkeleton ? "cv-image-shimmer" : ""
       } ${this.props.className || ""}`;
+      el.setAttribute("aria-busy", this.state.showSkeleton ? "true" : "false");
       __cvAssignStyle(el.style, {
         backgroundImage:
           this.state.shouldMount &&

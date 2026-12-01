@@ -94,6 +94,7 @@ import type {
     <div
       #rootRef
       [class]="'cv-banner ' + (showSkeleton ? 'cv-image-shimmer' : '') + ' ' + (className || '')"
+      [attr.aria-busy]="showSkeleton ? 'true' : 'false'"
       [ngStyle]="{
           backgroundImage: shouldMount && !isLoading && !hasVideo && imageUrl && config?.height !== 'auto' ? 'url(' + (imageUrl) + ')' : 'none',
           textAlign: alignment,
@@ -104,6 +105,7 @@ import type {
     >
       <ng-container *ngIf="shouldMount && !isLoading && hasVideo"
         ><video
+          aria-hidden="true"
           [attr.src]="videoUrl"
           [attr.autoPlay]="true"
           [attr.loop]="true"

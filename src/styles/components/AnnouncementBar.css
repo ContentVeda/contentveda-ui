@@ -14,9 +14,17 @@
 .cv-announcement-link {
   color: inherit;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 2px;
 }
 .cv-announcement-link:hover {
   text-decoration: underline;
+}
+.cv-announcement-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 

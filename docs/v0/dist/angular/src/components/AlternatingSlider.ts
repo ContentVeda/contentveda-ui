@@ -49,10 +49,16 @@ import { observeLazyMount } from "../utils/lazyObserver";
   template: `
     <div
       role="region"
+      aria-roledescription="carousel"
+      aria-label="Alternating slider"
       #rootRef
       [class]="'cv-alt-slider ' + (showSkeleton ? 'cv-image-shimmer' : '') + ' ' + (className || '')"
       (mouseenter)="stopAutoPlay()"
       (mouseleave)="startAutoPlay()"
+      (focus)="stopAutoPlay()"
+      (blur)="startAutoPlay()"
+      (keydown)="handleKeyDown($event)"
+      [attr.aria-busy]="showSkeleton ? 'true' : 'false'"
       [ngStyle]="{
           height: config?.height || '',
           minHeight: config?.height === 'auto' ? 'auto' : config?.minHeight || ''
@@ -105,6 +111,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
                       ><a
                         class="cv-alt-content-wrap"
                         [attr.href]="slideRow[colIndex].mapLinks[0].url"
+                        [attr.tabIndex]="slideIndex === currentIndex ? 0 : -1"
                         [ngStyle]="{
           display: 'block',
           textDecoration: 'none',
@@ -113,6 +120,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
                         ><ng-container
                           *ngIf="shouldMount && slideRow[colIndex].media?.type === 'video'"
                           ><video
+                            aria-hidden="true"
                             [attr.src]="slideRow[colIndex].media?.url"
                             [attr.autoPlay]="true"
                             [attr.loop]="true"
@@ -206,6 +214,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
                         <ng-container
                           *ngIf="shouldMount && slideRow[colIndex].media?.type === 'video'"
                           ><video
+                            aria-hidden="true"
                             [attr.src]="slideRow[colIndex].media?.url"
                             [attr.autoPlay]="true"
                             [attr.loop]="true"
@@ -301,13 +310,45 @@ import { observeLazyMount } from "../utils/lazyObserver";
           </div></ng-container
         >
       </div>
+      <ng-container *ngIf="config?.autoStart !== false && totalSlides > 1"
+        ><button
+          type="button"
+          class="cv-alt-pause"
+          [attr.aria-label]="isPaused ? 'Resume slideshow' : 'Pause slideshow'"
+          [attr.aria-pressed]="isPaused ? 'true' : 'false'"
+          (click)="togglePause()"
+        >
+          <ng-container *ngIf="isPaused"
+            ><svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <polygon points="6,4 20,12 6,20"></polygon></svg
+          ></ng-container>
+          <ng-container *ngIf="!isPaused"
+            ><svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect></svg
+          ></ng-container></button
+      ></ng-container>
       <ng-container
         *ngIf="config?.showArrows && (!config?.hideArrowsIfNoScroll || slideSets.length > 1)"
         ><ng-container
           ><button
             type="button"
             class="cv-alt-arrow prev"
-            aria-label="Previous"
+            aria-label="Previous slide"
             (click)="prev()"
           >
             <svg
@@ -315,6 +356,8 @@ import { observeLazyMount } from "../utils/lazyObserver";
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M15 19l-7-7 7-7"></path>
             </svg>
@@ -322,7 +365,7 @@ import { observeLazyMount } from "../utils/lazyObserver";
           <button
             type="button"
             class="cv-alt-arrow next"
-            aria-label="Next"
+            aria-label="Next slide"
             (click)="next()"
           >
             <svg
@@ -330,6 +373,8 @@ import { observeLazyMount } from "../utils/lazyObserver";
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
+              focusable="false"
             >
               <path d="M9 5l7 7-7 7"></path>
             </svg></button></ng-container
@@ -377,6 +422,7 @@ export default class AlternatingSlider {
   currentIndex = 0;
   intervalId = null;
   isVisible = false;
+  isPaused = false;
   get shouldMount() {
     return this.lazyLoad === false || this.isVisible;
   }
@@ -411,6 +457,14 @@ export default class AlternatingSlider {
     this.currentIndex = index;
   }
   startAutoPlay() {
+    if (this.intervalId || this.isPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     if (this.config?.autoStart !== false && this.totalSlides > 1) {
       this.intervalId = setInterval(() => {
         this.next();
@@ -420,6 +474,25 @@ export default class AlternatingSlider {
   stopAutoPlay() {
     if (this.intervalId) {
       clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
+  }
+  togglePause() {
+    if (this.isPaused) {
+      this.isPaused = false;
+      this.startAutoPlay();
+    } else {
+      this.isPaused = true;
+      this.stopAutoPlay();
+    }
+  }
+  handleKeyDown(e: any) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      this.prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      this.next();
     }
   }
   observerBox = {
