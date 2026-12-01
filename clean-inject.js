@@ -27,8 +27,11 @@ for (const file of files) {
     const lastClosingIndex = content.lastIndexOf('</');
     
     if (lastClosingIndex !== -1) {
-      // Escape backticks correctly for JS template literal
-      const injectedCss = cssContent.replace(/`/g, '\\`');
+      // Escape backslashes, backticks, and template expressions for JS template literal
+      const injectedCss = cssContent
+        .replace(/\\/g, '\\\\')
+        .replace(/`/g, '\\`')
+        .replace(/\$\{/g, '\\${');
       
       const injection = `\n      <style>{\`${injectedCss}\`}</style>\n    `;
       

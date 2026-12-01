@@ -232,7 +232,7 @@ function buildSidebar(activeSlug, isLandingPage) {
   return `
     <aside class="docs-sidebar">
       <div class="sidebar-version-picker" style="padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border);">
-        <select class="control-select version-select" style="width: 100%; font-size: 0.8rem; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 10px; border-radius: var(--radius-sm); outline: none; cursor: pointer;" onchange="window.location.href = this.value">
+        <select class="control-select version-select" style="width: 100%; font-size: 0.8rem; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-secondary); padding: 6px 10px; border-radius: var(--radius-sm); outline: none; cursor: pointer;">
           <option value="${prefix}index.html" selected>${VERSION_LABEL}</option>
         </select>
       </div>
@@ -712,7 +712,7 @@ function clientHighlight(code, lang) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-  s = s.replace(/(\`[^\`]*\`|'[^'\\']*(?:\\.[^'\\']*)*'|"[^"\\"]*(?:\\.[^"\\"]*)*")/g, '\\x00STR\\x00$1\\x00/STR\\x00');
+  s = s.replace(/(\`[^\`]*\`|'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'|"[^"\\\\]*(?:\\\\.[^"\\\\]*)*")/g, '\\x00STR\\x00$1\\x00/STR\\x00');
   s = s.replace(/(\\x2f\\x2f[^\\n]*)/g, '\\x00CM\\x00$1\\x00/CM\\x00');
   s = s.replace(/\\b(import|from|export|default|const|let|var|return|function|async|await|true|false|null|undefined)\\b/g, '\\x00KW\\x00$1\\x00/KW\\x00');
   s = s.replace(/(&lt;\\/?)([\\w-]+)/g, '$1\\x00TAG\\x00$2\\x00/TAG\\x00');

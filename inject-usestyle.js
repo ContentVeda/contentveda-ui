@@ -38,7 +38,10 @@ for (const file of files) {
     const functionIndex = content.indexOf('export default function');
     if (functionIndex !== -1) {
       const firstBraceIndex = content.indexOf('{', functionIndex);
-      const injectedCss = cssContent.replace(/`/g, '\\`');
+      const injectedCss = cssContent
+        .replace(/\\/g, '\\\\')
+        .replace(/`/g, '\\`')
+        .replace(/\$\{/g, '\\${');
       const injection = `\n  useStyle(\`${injectedCss}\`);\n`;
       content = content.substring(0, firstBraceIndex + 1) + injection + content.substring(firstBraceIndex + 1);
       fs.writeFileSync(filePath, content, 'utf8');
