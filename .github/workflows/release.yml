@@ -338,6 +338,13 @@ jobs:
           git remote set-url origin \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
+          # Build steps (npm run build -> postbuild docs) regenerate tracked files
+          # such as docs/version.json. When nothing was released, "Record the
+          # released version" exits before cleaning up, and checkout refuses to
+          # overwrite those local changes. Discard build artifacts first.
+          git reset --hard HEAD --quiet
+          git clean -fd --quiet
+
           git fetch origin beta --quiet
           git checkout -B beta origin/beta
 
